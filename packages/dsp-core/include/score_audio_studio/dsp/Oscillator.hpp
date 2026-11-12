@@ -5,7 +5,7 @@
 #include <array>
 #include <limits>
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 enum class WaveType {
     Sine,
@@ -54,4 +54,4 @@ private:
     bool allowAliasing_{false};
 };
 
-}  // namespace score_audio_studio::dsp
+}  // namespace score_audio_studio::dsp_core

@@ -15,7 +15,7 @@
 #include "score_audio_studio/playback_runtime/PlaybackEvent.hpp"
 #include "score_audio_studio/dsp/VoiceManager.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 struct InstSettings
 {
@@ -72,4 +72,4 @@ private:
 
 };
 
-} // namespace score_audio_studio::dsp
+} // namespace score_audio_studio::dsp_core

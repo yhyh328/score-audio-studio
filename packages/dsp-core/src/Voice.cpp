@@ -2,7 +2,7 @@
 
 #include "score_audio_studio/dsp/Voice.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 void Voice::prepare(
     const double SampleRate,

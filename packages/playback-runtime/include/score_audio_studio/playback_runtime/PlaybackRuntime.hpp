@@ -10,7 +10,7 @@
 namespace score_audio_studio::playback_runtime {
 
 using PlaybackEvent =
-    score_audio_studio::dsp::PlaybackEvent;
+    score_audio_studio::dsp_core::PlaybackEvent;
 
 class PlaybackRuntime
 {

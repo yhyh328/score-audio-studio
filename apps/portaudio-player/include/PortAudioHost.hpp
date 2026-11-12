@@ -8,7 +8,7 @@
 
 class PortAudioHost {
 
-using AudioEngine = score_audio_studio::dsp::AudioEngine;
+using AudioEngine = score_audio_studio::dsp_core::AudioEngine;
 
 public:
     PortAudioHost();

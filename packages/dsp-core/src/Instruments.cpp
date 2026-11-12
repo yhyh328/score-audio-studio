@@ -2,7 +2,7 @@
 
 #include "score_audio_studio/dsp/Instruments.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 bool isValidVal(
     const int val,
@@ -377,4 +377,4 @@ const std::vector<InstSettings>& getInstrumentPresets() {
     return presets;
 } // getInstrumentPresets
 
-} // namespace score_audio_studio::dsp
+} // namespace score_audio_studio::dsp_core

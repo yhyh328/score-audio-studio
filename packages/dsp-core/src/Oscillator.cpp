@@ -4,7 +4,7 @@
 
 #include "score_audio_studio/dsp/Oscillator.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 void Oscillator::prepare(
     const double sampleRate
@@ -161,4 +161,4 @@ void Oscillator::setAllowAliasing(bool enabled) noexcept
     allowAliasing_ = enabled;
 }  // Oscillator::setAllowAliasing
 
-}  // namespace score_audio_studio::dsp
+}  // namespace score_audio_studio::dsp_core

@@ -6,7 +6,7 @@
 
 int main()
 {
-    using namespace score_audio_studio::dsp;
+    using namespace score_audio_studio::dsp_core;
 
     constexpr double kSampleRate = 48000.0;
     constexpr std::uint32_t kFrameCount = 512;

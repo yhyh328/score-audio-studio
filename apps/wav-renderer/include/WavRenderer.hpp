@@ -9,7 +9,7 @@ class WavRenderer {
 
 public:
     using AudioEngine =
-        score_audio_studio::dsp::AudioEngine;
+        score_audio_studio::dsp_core::AudioEngine;
     void renderWavFile(
         AudioEngine& engine,
         const std::string& path,

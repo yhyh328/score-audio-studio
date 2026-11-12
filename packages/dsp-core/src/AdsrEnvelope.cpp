@@ -5,7 +5,7 @@
 
 #include "score_audio_studio/dsp/AdsrEnvelope.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 void AdsrEnvelope::setAttackFeatures(
     const double seconds,
@@ -276,4 +276,4 @@ bool AdsrEnvelope::isIdle() const noexcept
     return stage_ == EnvelopeStage::Idle;
 }  // AdsrEnvelope::isIdle
 
-}  // namespace score_audio_studio::dsp
+}  // namespace score_audio_studio::dsp_core

@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <type_traits>
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 enum class PlaybackEventType : std::uint8_t {
     /**
@@ -63,4 +63,4 @@ static_assert(
     std::endian::native == std::endian::little
 );
 
-}  // namespace score_audio_studio::dsp
+}  // namespace score_audio_studio::dsp_core

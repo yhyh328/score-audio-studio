@@ -13,7 +13,7 @@
 
 namespace {
 
-    using namespace score_audio_studio::dsp;
+    using namespace score_audio_studio::dsp_core;
 
     /**
      * sampleRate / frequency = 56320.0 / 220.0 = 256.0

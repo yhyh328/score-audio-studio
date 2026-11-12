@@ -11,7 +11,7 @@ int main()
         return 1;
     }
     
-    if (score_audio_studio::dsp::smokeTestValue() != 1) {
+    if (score_audio_studio::dsp_core::smokeTestValue() != 1) {
         return 2;
     }
 

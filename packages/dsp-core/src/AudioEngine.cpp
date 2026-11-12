@@ -8,7 +8,7 @@
 
 #include "score_audio_studio/dsp/AudioEngine.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 void AudioEngine::prepare(
     const double sampleRate,
@@ -253,4 +253,4 @@ void AudioEngine::rewind() noexcept
     }
 }  // AudioEngine::rewind
 
-}  // namespace score_audio_studio::dsp
+}  // namespace score_audio_studio::dsp_core

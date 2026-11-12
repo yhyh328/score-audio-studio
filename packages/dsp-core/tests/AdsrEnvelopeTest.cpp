@@ -13,7 +13,7 @@
 
 namespace
 {
-    using namespace score_audio_studio::dsp;
+    using namespace score_audio_studio::dsp_core;
 
     constexpr double kSampleRate = 8000.0;
 

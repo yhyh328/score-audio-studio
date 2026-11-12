@@ -9,7 +9,7 @@
 #include "score_audio_studio/playback_runtime/PlaybackRuntime.hpp"
 #include "score_audio_studio/dsp/Instruments.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 class AudioEngine {
 
@@ -99,4 +99,4 @@ private:
     ) noexcept;
 };
 
-}  // namespace score_audio_studio::dsp
+}  // namespace score_audio_studio::dsp_core

@@ -5,7 +5,7 @@
 #include "score_audio_studio/dsp/Oscillator.hpp"
 #include "score_audio_studio/dsp/AdsrEnvelope.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 struct OscSettings
 {   // Sine default: one active harmonic.
@@ -85,4 +85,4 @@ private:
     bool releasing_{false};
 };
 
-}  // namespace score_audio_studio::dsp
+}  // namespace score_audio_studio::dsp_core

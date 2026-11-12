@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <limits>
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 
 enum class EnvelopeStage
 {
@@ -101,4 +101,4 @@ private:
     void updateGain() noexcept;
 };
 
-}  // namespace score_audio_studio::dsp
+}  // namespace score_audio_studio::dsp_core

@@ -66,7 +66,7 @@ std::vector<std::uint8_t> runPlaybackCompiler() {
 
 int main()
 {
-    using namespace score_audio_studio::dsp;
+    using namespace score_audio_studio::dsp_core;
 
     constexpr double sampleRate = 48000.0;
     constexpr std::uint32_t maxBlockSize = 512;

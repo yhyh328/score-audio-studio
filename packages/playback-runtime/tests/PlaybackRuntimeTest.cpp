@@ -67,7 +67,7 @@ std::vector<std::uint8_t> runPlaybackCompiler() {
 int main()
 {
     using score_audio_studio::playback_runtime::PlaybackRuntime;
-    using score_audio_studio::dsp::PlaybackEvent;
+    using score_audio_studio::dsp_core::PlaybackEvent;
 
     const std::vector<std::uint8_t> buffer =
         runPlaybackCompiler();

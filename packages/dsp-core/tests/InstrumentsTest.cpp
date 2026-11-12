@@ -13,7 +13,7 @@
 
 namespace {
 
-  using namespace score_audio_studio::dsp;
+  using namespace score_audio_studio::dsp_core;
 
   constexpr std::uint32_t kFrameCount = 512;
   constexpr double kSampleRate = 48000.0;

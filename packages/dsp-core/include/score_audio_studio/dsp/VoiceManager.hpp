@@ -5,7 +5,7 @@
 
 #include "score_audio_studio/dsp/Voice.hpp"
 
-namespace score_audio_studio::dsp {
+namespace score_audio_studio::dsp_core {
 /**
  * Manages the polyphonic voices of a single instrument instance.
  *

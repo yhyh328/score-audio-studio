@@ -15,7 +15,7 @@
 
 namespace {
 
-using AudioEngine = score_audio_studio::dsp::AudioEngine;
+using AudioEngine = score_audio_studio::dsp_core::AudioEngine;
 
 std::vector<std::uint8_t> runPlaybackCompiler()
 {
