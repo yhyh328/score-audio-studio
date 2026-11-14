@@ -1,4 +1,4 @@
-#include "score_audio_studio/dsp/LibrarySmokeTest.hpp"
+#include "score_audio_studio/dsp_core/LibrarySmokeTest.hpp"
 
 namespace score_audio_studio::dsp_core {
 

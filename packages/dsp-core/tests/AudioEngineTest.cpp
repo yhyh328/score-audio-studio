@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <vector>
 
-#include "score_audio_studio/dsp/AudioEngine.hpp"
+#include "score_audio_studio/dsp_core/AudioEngine.hpp"
 
 std::vector<std::uint8_t> runPlaybackCompiler() {
 #ifdef _WIN32

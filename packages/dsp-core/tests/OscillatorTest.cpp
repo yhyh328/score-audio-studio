@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-#include "score_audio_studio/dsp/Oscillator.hpp"
+#include "score_audio_studio/dsp_core/Oscillator.hpp"
 
 namespace {
 

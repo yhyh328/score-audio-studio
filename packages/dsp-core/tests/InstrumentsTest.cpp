@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string>
 
-#include "score_audio_studio/dsp/Instruments.hpp"
+#include "score_audio_studio/dsp_core/Instruments.hpp"
 
 /** [Path to the instrument preset JSON files]
  *  score-audio-studio/packages/dsp-core/config

@@ -1,6 +1,6 @@
 #include <span>
 
-#include "score_audio_studio/dsp/LibrarySmokeTest.hpp"
+#include "score_audio_studio/dsp_core/LibrarySmokeTest.hpp"
 
 int main()
 {

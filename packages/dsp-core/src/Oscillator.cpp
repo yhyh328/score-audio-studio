@@ -2,7 +2,7 @@
 #include <cassert>
 #include <numbers>
 
-#include "score_audio_studio/dsp/Oscillator.hpp"
+#include "score_audio_studio/dsp_core/Oscillator.hpp"
 
 namespace score_audio_studio::dsp_core {
 

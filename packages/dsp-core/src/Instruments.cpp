@@ -1,6 +1,6 @@
 #include <cassert>
 
-#include "score_audio_studio/dsp/Instruments.hpp"
+#include "score_audio_studio/dsp_core/Instruments.hpp"
 
 namespace score_audio_studio::dsp_core {
 

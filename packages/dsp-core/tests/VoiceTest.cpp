@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cmath>
 
-#include "score_audio_studio/dsp/Voice.hpp"
+#include "score_audio_studio/dsp_core/Voice.hpp"
 
 int main()
 {

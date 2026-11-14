@@ -2,8 +2,8 @@
 
 #include <cstdint>
 
-#include "score_audio_studio/dsp/Oscillator.hpp"
-#include "score_audio_studio/dsp/AdsrEnvelope.hpp"
+#include "score_audio_studio/dsp_core/Oscillator.hpp"
+#include "score_audio_studio/dsp_core/AdsrEnvelope.hpp"
 
 namespace score_audio_studio::dsp_core {
 

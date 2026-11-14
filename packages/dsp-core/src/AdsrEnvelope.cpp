@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstddef>
 
-#include "score_audio_studio/dsp/AdsrEnvelope.hpp"
+#include "score_audio_studio/dsp_core/AdsrEnvelope.hpp"
 
 namespace score_audio_studio::dsp_core {
 

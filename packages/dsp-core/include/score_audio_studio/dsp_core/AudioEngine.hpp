@@ -7,7 +7,7 @@
 
 #include "score_audio_studio/playback_runtime/PlaybackEvent.hpp"
 #include "score_audio_studio/playback_runtime/PlaybackRuntime.hpp"
-#include "score_audio_studio/dsp/Instruments.hpp"
+#include "score_audio_studio/dsp_core/Instruments.hpp"
 
 namespace score_audio_studio::dsp_core {
 
