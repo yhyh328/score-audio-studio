@@ -4,7 +4,7 @@
 #include <portaudio.h>
 #include <vector>
 
-#include "score_audio_studio/dsp/AudioEngine.hpp"
+#include "score_audio_studio/dsp_core/AudioEngine.hpp"
 
 class PortAudioHost {
 
@@ -12,7 +12,7 @@ using AudioEngine = score_audio_studio::dsp_core::AudioEngine;
 
 public:
     PortAudioHost();
-    ~PortAudioHost();
+    ~PortAudioHost() noexcept;
     PortAudioHost(const PortAudioHost&) = delete;
     PortAudioHost& operator=(const PortAudioHost&) = delete;
     PortAudioHost(PortAudioHost&&) = delete;
