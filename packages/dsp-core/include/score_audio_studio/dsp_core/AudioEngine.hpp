@@ -55,6 +55,23 @@ public:
     double getSampleRate() const noexcept;
     std::uint32_t getMaxBlockSize() const noexcept;
 
+    void setMasterGain(
+        const float masterGain
+    ) noexcept;
+
+#ifdef DSP_PLAYGROUND
+/**
+ * Temporarily added to fetch `partId`.
+ * Remove once a better approach is implemented.
+ */
+    PlaybackRuntime& getRuntime() noexcept;
+#endif
+#ifdef DSP_PLAYGROUND
+    void setInstrument(
+        const std::uint16_t partId,
+        const InstSettings& settings
+    ) noexcept;
+#endif
 private:
     /**
      * Static engine configuration values that do not change during playback.
@@ -73,18 +90,17 @@ private:
 #if 0 // TODO: Implement after the required voice, event, and effect components are available.
     EffectChain effectChain_;
 #endif
-    void setMasterGain(
-        const float masterGain
-    ) noexcept;
     /**
      * Preparation helpers.
      */
     void loadPlaybackEvents(
         std::span<const std::uint8_t> buffer
     );
+#ifndef DSP_PLAYGROUND
     void setInstruments(
         const std::size_t channelSize
     ) noexcept;
+#endif
     /**
      * Audio processing helpers.
      */
