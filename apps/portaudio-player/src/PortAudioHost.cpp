@@ -41,7 +41,7 @@ PortAudioHost::PortAudioHost()
     outputParams_.channelCount = numChannels_;
     outputParams_.sampleFormat = paFloat32 | paNonInterleaved;
     outputParams_.suggestedLatency =
-        Pa_GetDeviceInfo(outputParams_.device)->defaultLowOutputLatency;
+        Pa_GetDeviceInfo(outputParams_.device)->defaultHighOutputLatency;
     outputParams_.hostApiSpecificStreamInfo = nullptr;
 
     portaudioInitialized_ = true;
@@ -66,7 +66,8 @@ void PortAudioHost::prepare(
     const double sampleRate,
     const std::uint32_t maxBlockSize,
     const float masterGain,
-    const std::vector<std::uint8_t> buffer
+    const std::vector<std::uint8_t> buffer,
+    const unsigned long frameCount
 )
 {
     engine.prepare(
@@ -76,6 +77,8 @@ void PortAudioHost::prepare(
         buffer
     );
     engine_ = &engine;
+    assert(std::isfinite(frameCount));
+    frameCount_ = frameCount;
     if (engine_ == nullptr) {
         throw std::runtime_error(
             "Audio engine not prepared."

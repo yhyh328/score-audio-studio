@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "PortAudioHost.hpp"
-#include "score_audio_studio/dsp/AudioEngine.hpp"
+#include "score_audio_studio/dsp_core/AudioEngine.hpp"
 
 namespace {
 
@@ -117,13 +117,15 @@ int main(int argc, char* argv[])
     constexpr std::uint32_t kMaxBlockSize = 1024;
     constexpr float kMasterGain = 0.1f;
     const std::vector<std::uint8_t> buffer = runPlaybackCompiler();
+    const unsigned long frameCount = 256;
 
     host.prepare(
         engine,
         kSampleRate,
         kMaxBlockSize,
         kMasterGain,
-        buffer
+        buffer,
+        frameCount
     );
 
     help(std::cout);

@@ -22,7 +22,8 @@ public:
         const double sampleRate,
         const std::uint32_t maxBlockSize,
         const float masterGain,
-        const std::vector<std::uint8_t> buffer
+        const std::vector<std::uint8_t> buffer,
+        const unsigned long frameCount
     );
     void play();
     void pause();
@@ -36,7 +37,7 @@ private:
     bool paused_{false};
 
     const int numChannels_{2}; // engine renders stereo non-interleaved
-    unsigned long frameCount_{256};
+    unsigned long frameCount_{};
     std::uint32_t blockStartFrame_{0};
 
     static int streamCallback(
