@@ -109,7 +109,8 @@ void PortAudioHost::play()
     err = Pa_OpenStream(
         &stream_, nullptr, &outputParams_,
         engine_->getSampleRate(), frameCount_,
-        paNoFlag, &streamCallback, this
+        paPrimeOutputBuffersUsingStreamCallback,
+        &streamCallback, this
     );
     if (err != paNoError) {
         throw std::runtime_error(
