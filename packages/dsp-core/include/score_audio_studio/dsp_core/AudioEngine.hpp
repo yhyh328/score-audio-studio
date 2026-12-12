@@ -72,6 +72,12 @@ public:
         const InstSettings& settings
     ) noexcept;
 #endif
+
+    void updateInstGain(
+        const std::uint16_t partId,
+        const float gain
+    ) noexcept;
+
 private:
     /**
      * Static engine configuration values that do not change during playback.

@@ -120,6 +120,23 @@ void AudioEngine::setInstruments(
 }  // AudioEngine::setInstrument
 #endif
 
+void AudioEngine::updateInstGain(
+    const std::uint16_t partId,
+    const float gain
+) noexcept
+{
+    assert(0 < partId);
+    const std::size_t index =
+        static_cast<std::size_t>(partId - 1);
+    if (instruments_.size() <= index) {
+        assert(false && "invalid instrument");
+        return;
+    }
+    Instrument* instrument = instruments_[index];
+    InstSettings& settings = instrument->getSettings();
+    settings.level = gain;
+}  // AudioEngine::updateInstGain
+
 void AudioEngine::reset() noexcept
 {
     for (Instrument* instrument : instruments_) {
@@ -209,9 +226,10 @@ void AudioEngine::renderVoices(
             startFrame,
             endFrame
         );
+        const float gain = settings.level * masterGain_;
         for (i = startFrame; i < endFrame; ++i) {
-            left[i]  += settings.scratchLeft[i]  * masterGain_;
-            right[i] += settings.scratchRight[i] * masterGain_;
+            left[i]  += settings.scratchLeft[i]  * gain;
+            right[i] += settings.scratchRight[i] * gain;
         }
     }
 }  // AudioEngine::renderVoices
