@@ -84,7 +84,17 @@ void PortAudioHost::prepare(
             "Audio engine not prepared."
         );
     }
+    outputUnderflowCount_.store(
+        0, std::memory_order_relaxed
+    );
 }  // PortAudioHost::prepare
+
+std::uint64_t PortAudioHost::getOutputUnderflowCount() const noexcept
+{
+    return outputUnderflowCount_.load(
+        std::memory_order_relaxed
+    );
+}  // PortAudioHost::getOutputUnderflowCount
 
 void PortAudioHost::play()
 {
@@ -144,9 +154,14 @@ int PortAudioHost::streamCallback(
     // no use
     (void) input;
     (void) timeInfo;
-    (void) statusFlags;
 
     PortAudioHost* host = static_cast<PortAudioHost*>(userData);
+
+    if ((statusFlags & paOutputUnderflow) != 0) {
+        host->outputUnderflowCount_.fetch_add(
+            1, std::memory_order_relaxed
+        );
+    }
 
     float** channels = static_cast<float**>(output);
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <portaudio.h>
 #include <vector>
@@ -29,6 +30,9 @@ public:
     void pause();
     void stop();
 
+    [[nodiscard]]
+    std::uint64_t getOutputUnderflowCount() const noexcept;
+
 private:
     AudioEngine* engine_{nullptr};
     PaStream* stream_{nullptr};
@@ -49,4 +53,5 @@ private:
         void *userData
     );
 
+    std::atomic<std::uint64_t> outputUnderflowCount_{0};
 };
