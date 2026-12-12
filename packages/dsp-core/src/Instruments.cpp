@@ -1,4 +1,5 @@
 #include <cassert>
+#include <vector>
 
 #include "score_audio_studio/dsp_core/Instruments.hpp"
 
@@ -356,6 +357,8 @@ const std::vector<InstSettings> loadInstruments()
                     .releaseSeconds = releaseSeconds,
                     .curve = setCurve(curve)
                 };
+                preset.pan = defaultPan;
+                preset.level = defaultLevel;
 
                 instruments.push_back(std::move(preset));
             }
