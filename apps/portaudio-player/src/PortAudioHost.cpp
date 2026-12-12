@@ -89,12 +89,21 @@ void PortAudioHost::prepare(
     );
 }  // PortAudioHost::prepare
 
+#ifdef DSP_PLAYGROUND
 std::uint64_t PortAudioHost::getOutputUnderflowCount() const noexcept
 {
     return outputUnderflowCount_.load(
         std::memory_order_relaxed
     );
 }  // PortAudioHost::getOutputUnderflowCount
+
+void PortAudioHost::resetOutputUnderflowCount() noexcept
+{
+    outputUnderflowCount_.store(
+        0, std::memory_order_relaxed
+    );
+}  // PortAudioHost::resetOutputUnderflowCount
+#endif
 
 void PortAudioHost::play()
 {
@@ -157,11 +166,16 @@ int PortAudioHost::streamCallback(
 
     PortAudioHost* host = static_cast<PortAudioHost*>(userData);
 
+#ifdef DSP_PLAYGROUND
     if ((statusFlags & paOutputUnderflow) != 0) {
         host->outputUnderflowCount_.fetch_add(
             1, std::memory_order_relaxed
         );
     }
+#else
+    // no use
+    (void) statusFlags;
+#endif
 
     float** channels = static_cast<float**>(output);
 

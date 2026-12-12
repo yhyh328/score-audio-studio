@@ -1,8 +1,10 @@
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <portaudio.h>
+#include <span>
 #include <vector>
 
 #include "score_audio_studio/dsp_core/AudioEngine.hpp"
@@ -29,10 +31,11 @@ public:
     void play();
     void pause();
     void stop();
-
+#ifdef DSP_PLAYGROUND
     [[nodiscard]]
     std::uint64_t getOutputUnderflowCount() const noexcept;
-
+    void resetOutputUnderflowCount() noexcept;
+#endif
 private:
     AudioEngine* engine_{nullptr};
     PaStream* stream_{nullptr};
@@ -52,6 +55,7 @@ private:
         PaStreamCallbackFlags statusFlags,
         void *userData
     );
-
+#ifdef DSP_PLAYGROUND
     std::atomic<std::uint64_t> outputUnderflowCount_{0};
+#endif
 };
