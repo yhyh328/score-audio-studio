@@ -29,7 +29,9 @@ void AudioEngine::prepare(
     maxBlockSize_ = maxBlockSize;
     setMasterGain(masterGain);
     loadPlaybackEvents(buffer);
+#ifndef DSP_PLAYGROUND
     setInstruments(maxBlockSize_);
+#endif
 }  // AudioEngine::prepare
 
 void AudioEngine::setMasterGain(
@@ -55,6 +57,24 @@ void AudioEngine::loadPlaybackEvents(
     );
 }  // AudioEngine::setPlaybackEvents
 
+#ifdef DSP_PLAYGROUND
+void AudioEngine::setInstrument(
+    const std::uint16_t partId,
+    const InstSettings& settings
+) noexcept
+{
+    assert(0 < partId);
+    const std::size_t index =
+        static_cast<std::size_t>(partId - 1);
+    if (instruments_.size() <= index) {
+        instruments_.resize(index + 1, nullptr);
+    }
+    delete instruments_[index];
+    instruments_[index] = new Instrument(
+        settings, maxBlockSize_, sampleRate_
+    );
+}  // AudioEngine::setInstrument
+#else
 void AudioEngine::setInstruments(
     const std::size_t channelSize
 ) noexcept
@@ -98,6 +118,7 @@ void AudioEngine::setInstruments(
         );
     }
 }  // AudioEngine::setInstrument
+#endif
 
 void AudioEngine::reset() noexcept
 {
@@ -252,5 +273,18 @@ void AudioEngine::rewind() noexcept
         instrument->getSettings().voiceManager.reset();
     }
 }  // AudioEngine::rewind
+
+#ifdef DSP_PLAYGROUND
+/**
+ * Temporarily added to fetch `partId`.
+ * Remove once a better approach is implemented.
+ */
+using PlaybackRuntime =
+    score_audio_studio::playback_runtime::PlaybackRuntime;
+PlaybackRuntime& AudioEngine::getRuntime() noexcept
+{
+    return runtime_;
+}  // AudioEngine::getRuntime
+#endif
 
 }  // namespace score_audio_studio::dsp_core
