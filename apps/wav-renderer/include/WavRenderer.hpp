@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <string>
 
-#include "score_audio_studio/dsp/AudioEngine.hpp"
+#include "score_audio_studio/dsp_core/AudioEngine.hpp"
 
 class WavRenderer {
 
