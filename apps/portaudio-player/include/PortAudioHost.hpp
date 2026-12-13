@@ -35,6 +35,12 @@ public:
     [[nodiscard]]
     std::uint64_t getOutputUnderflowCount() const noexcept;
     void resetOutputUnderflowCount() noexcept;
+
+    static constexpr std::size_t waveformSize = 512;
+    void copyWaveForm(
+        std::span<float, waveformSize> leftDestination,
+        std::span<float, waveformSize> rightDestination
+    ) const noexcept;
 #endif
 private:
     AudioEngine* engine_{nullptr};
@@ -57,5 +63,9 @@ private:
     );
 #ifdef DSP_PLAYGROUND
     std::atomic<std::uint64_t> outputUnderflowCount_{0};
+
+    std::array<std::atomic<float>, waveformSize> leftWaveform_{};
+    std::array<std::atomic<float>, waveformSize> rightWaveform_{};
+    std::atomic<std::size_t> waveformWriteIndex_{0};
 #endif
 };

@@ -103,6 +103,25 @@ void PortAudioHost::resetOutputUnderflowCount() noexcept
         0, std::memory_order_relaxed
     );
 }  // PortAudioHost::resetOutputUnderflowCount
+
+void PortAudioHost::copyWaveForm(
+    std::span<float, waveformSize> leftDestination,
+    std::span<float, waveformSize> rightDestination
+) const noexcept
+{
+    const std::size_t end = waveformWriteIndex_.load(
+        std::memory_order_acquire
+    );
+    for (std::size_t i = 0; i < waveformSize; i++) {
+        const std::size_t index = (end + i) % waveformSize;
+        leftDestination[i] = leftWaveform_[index].load(
+            std::memory_order_relaxed
+        );
+        rightDestination[i] = rightWaveform_[index].load(
+            std::memory_order_relaxed
+        );
+    }
+}  // PortAudioHost::copyWaveForm
 #endif
 
 void PortAudioHost::play()
@@ -191,7 +210,27 @@ int PortAudioHost::streamCallback(
         uint32FrameCount,
         host->blockStartFrame_
     );
-
+#ifdef DSP_PLAYGROUND
+    std::size_t writeIndex = host->waveformWriteIndex_.load(
+        std::memory_order_relaxed
+    );
+    for (std::size_t i = 0; i < uint32FrameCount; ++i) {
+        const std::size_t index = writeIndex % waveformSize;
+        host->leftWaveform_[index].store(
+            left[i],
+            std::memory_order_relaxed
+        );
+        host->rightWaveform_[index].store(
+            right[i],
+            std::memory_order_relaxed
+        );
+        ++writeIndex;
+    }
+    host->waveformWriteIndex_.store(
+        writeIndex,
+        std::memory_order_release
+    );
+#endif
     host->blockStartFrame_ += uint32FrameCount;
 
     return paContinue;
