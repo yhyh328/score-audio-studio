@@ -87,6 +87,7 @@ struct BenchmarkResult
 	std::string name;
 	double realTime{};
 	double cpuTime{};
+	double deadlineUs{};
 	std::string timeUnit;
 };
 
@@ -176,6 +177,7 @@ void loadBenchmarkResults()
 				.name = item.value("name", ""),
 				.realTime = item.value("real_time", 0.0),
 				.cpuTime = item.value("cpu_time", 0.0),
+				.deadlineUs = item.value("deadline_us", 0.0),
 				.timeUnit = item.value("time_unit", "")
 			});
 		}
@@ -504,7 +506,7 @@ void openGUIApplication(GLFWwindow* window)
 			&&
 			ImGui::BeginTable(
 				"BenchmarkResults",
-				4,
+				6,
 				ImGuiTableFlags_Borders |
 				ImGuiTableFlags_RowBg
 			)
@@ -512,10 +514,21 @@ void openGUIApplication(GLFWwindow* window)
 			ImGui::TableSetupColumn("Benchmark");
 			ImGui::TableSetupColumn("Real Time");
 			ImGui::TableSetupColumn("CPU Time");
+			ImGui::TableSetupColumn("Deadline");
+			ImGui::TableSetupColumn("Usage");
 			ImGui::TableSetupColumn("Unit");
 			ImGui::TableHeadersRow();
 
 			for (const BenchmarkResult& result : benchmarkResults) {
+				const bool canCalculateUsage =
+					result.deadlineUs > 0.0
+					&&
+					result.timeUnit == "us";
+				
+				const double usagePercent = canCalculateUsage
+					? (result.cpuTime / result.deadlineUs) * 100.0
+					: 0.0;
+
 				ImGui::TableNextRow();
 
 				ImGui::TableSetColumnIndex(0);
@@ -528,6 +541,16 @@ void openGUIApplication(GLFWwindow* window)
 				ImGui::Text("%.3f", result.cpuTime);
 
 				ImGui::TableSetColumnIndex(3);
+				ImGui::Text("%.3f", result.deadlineUs);
+
+				ImGui::TableSetColumnIndex(4);
+				if (canCalculateUsage) {
+					ImGui::Text("%.2f", usagePercent);
+				} else {
+					ImGui::TextUnformatted("N/A");
+				}
+
+				ImGui::TableSetColumnIndex(5);
 				ImGui::TextUnformatted(result.timeUnit.c_str());
 			}
 
