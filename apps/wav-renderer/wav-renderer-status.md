@@ -9,7 +9,7 @@
 - Wave type: `Sine`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
-- Number of voices: `4`
+- Number of voices: `4` (automatically set to 1, as a sine wave only has the fundamental harmonic)
 - Number of harmonics: `16`
 - Duration: `10 seconds`
 
