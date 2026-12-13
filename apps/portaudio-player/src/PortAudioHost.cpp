@@ -84,9 +84,11 @@ void PortAudioHost::prepare(
             "Audio engine not prepared."
         );
     }
+#ifdef DSP_PLAYGROUND
     outputUnderflowCount_.store(
         0, std::memory_order_relaxed
     );
+#endif
 }  // PortAudioHost::prepare
 
 #ifdef DSP_PLAYGROUND
