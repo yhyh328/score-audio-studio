@@ -9,6 +9,8 @@
 - Wave type: `Sine`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
+- Number of voices: `4`
+- Number of harmonics: `16`
 - Duration: `10 seconds`
 
 ## [20261213_200633.wav](./wav-evidences/20261213_200633.wav)
@@ -20,6 +22,8 @@
 - Wave type: `Triangle`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
+- Number of voices: `4`
+- Number of harmonics: `16`
 - Duration: `10 seconds`
 
 ## [20261213_200639.wav](./wav-evidences/20261213_200639.wav)
@@ -31,6 +35,8 @@
 - Wave type: `Square`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
+- Number of voices: `4`
+- Number of harmonics: `16`
 - Duration: `10 seconds`
 
 ## [20261213_200643.wav](./wav-evidences/20261213_200643.wav)
@@ -42,4 +48,6 @@
 - Wave type: `Sawtooth`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
+- Number of voices: `4`
+- Number of harmonics: `16`
 - Duration: `10 seconds`
