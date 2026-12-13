@@ -1,4 +1,4 @@
 * text=auto eol=lf
-
 *.bat text eol=crlf
 *.cmd text eol=crlf
+apps/dsp-playground/docs/*.mp4 filter=lfs diff=lfs merge=lfs -text

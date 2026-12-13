@@ -35,6 +35,9 @@ Current Phase 3 progress:
 - [x] ASan/UBSan verification in Debug native tests
 - [x] offline WAV verification through a separate native host
 - [x] PortAudio realtime playback through a separate native host
+- [x] initial DSP Playground prototype with playback, WAV export, final-mix waveform monitoring, and benchmarking
+- [ ] raw oscillator waveform preview
+- [ ] stable real-time audio playback
 
 The DSP Core remains independent from `ScoreDocument`, TypeScript package internals, browser APIs, file I/O, and audio-device APIs.
 
@@ -293,20 +296,48 @@ Run the renderer:
 ./tools/execute-wav-renderer-app.sh
 ```
 
-[ WAV File List ](./apps/wav-renderer/wav-evidences/)
-
-[ WAV Renderer Status](./apps/wav-renderer/wav-renderer-status.md)
-
 ### DSP Playground
 
-The purpose of the `DSP Playground` is to provide an interactive environment for evaluating how different `AudioEngine` configurations affect audio quality and runtime behavior. It is intended to combine real-time PortAudio playback with offline WAV rendering so that results can be auditioned and compared.
+The DSP Playground is an experimental development and verification tool
+for inspecting DSP Core behavior with interactive instrument settings.
 
-The playground is also intended to provide real-time waveform visualization with playback-event markers and PortAudio underrun diagnostics, making it easier to correlate audible artifacts with DSP events and streaming problems. Google Benchmark integration is planned to measure and compare DSP performance across different configurations.
+The current prototype supports:
 
-This is a development and verification tool, not the final application for this project.
+- JSON score import
+- audio configuration
+- per-part oscillator, ADSR, voice-count, and gain controls
+- real-time playback through PortAudio
+- offline WAV export
+- final stereo output waveform visualization
+- PortAudio output-underflow diagnostics
+- Audio Engine benchmark execution
+
+The waveform graphs display the final left and right buffers produced by
+`AudioEngine`. They represent the combined output of active voices,
+envelopes, instrument processing, and master gain.
+
+Therefore, these graphs are useful for inspecting the final engine output,
+but they should not be used to validate the waveform shape of an individual
+oscillator. A separate raw oscillator preview is planned for that purpose.
+
+#### Known limitations
+
+- Real-time PortAudio playback can still produce noise and underruns.
+  These issues have been observed in the current WSL2 development environment.
+- The displayed waveform is a final polyphonic mix rather than a raw
+  oscillator waveform.
+- The waveform visualization and real-time audio output are still experimental.
+- Offline WAV output is currently more reliable than real-time playback.
+
+#### Build and run
 
 ```bash
-sudo apt install -y libglfw3-dev libgl1-mesa-dev
+sudo apt install -y \
+  pkg-config \
+  libglfw3-dev \
+  libgl1-mesa-dev \
+  portaudio19-dev \
+  nlohmann-json3-dev
 ```
 
 Build DSP playground:
@@ -321,9 +352,37 @@ Execute DSP playground:
 ./tools/execute-dsp-playground-app.sh
 ```
 
-Current app screen:
+#### Evidence
 
-![DSP Playground skeleton](./apps/dsp-playground/docs/dsp-playground.png)
+Retained WAV files provide representative offline renders of the current DSP Core output.
+Offline rendering is also used while evaluating DSP Playground configurations, but these files do not demonstrate that real-time PortAudio playback is free from underruns or audible glitches.
+
+- [WAV File List](./apps/wav-renderer/wav-evidences/)
+- [WAV Renderer Status](./apps/wav-renderer/wav-renderer-status.md)
+
+#### Current app status
+
+Real-time playback currently contains noticeable noise and occasional underruns.
+Screen recording introduces additional latency, underruns, and audible distortion.
+
+[DSP Playground Demo Video](./apps/dsp-playground/docs/dsp-playground-261213.mp4)
+
+
+#### Google Benchmark
+
+![DSP Playground Benchmark Result](./apps/dsp-playground/docs/benchmark-261213.png)
+
+The DSP Playground can run a separate Google Benchmark executable to measure
+`AudioEngine::process()` performance across multiple audio block sizes.
+
+Under the current 48 kHz baseline workload, measured processing time is
+approximately 1% of the available real-time block duration. This suggests
+that DSP processing cost alone is unlikely to explain the underruns currently
+observed during real-time playback.
+
+The benchmark measures `AudioEngine` processing only and does not measure
+end-to-end PortAudio latency, scheduling, buffering, or playback stability.
+
 
 ## DSP-core design
 
@@ -486,13 +545,16 @@ The external audio block remains 512 frames. The internal segmentation exists on
 
 Audio-device and file-I/O concerns remain outside `dsp-core`.
 
-A separate native verification host will later be used for:
+Separate native verification hosts are currently used for:
 
 ```text
 DSP Core
 ├── offline WAV rendering
 └── PortAudio realtime playback
 ```
+
+Offline WAV rendering currently provides the more reliable audio evidence.
+Real-time PortAudio playback remains experimental and may still exhibit underruns or audible glitches in the current development environment.
 
 Unit and integration tests are added as implementation units are completed rather than being deferred until the end of Phase 3.
 
@@ -513,7 +575,9 @@ The initial CMake/CTest smoke test is an environment check and does not need to 
 ```text
 score-audio-studio/
 ├── apps/
-│   └── portaudio-player/
+│   ├── dsp-playground/          # Interactive DSP development / verification tool
+│   ├── portaudio-player/        # Realtime PortAudio verification host
+│   └── wav-renderer/            # Offline WAV verification host
 ├── packages/
 │   ├── score-domain/           # Phase 1 domain model and validation
 │   ├── playback-compiler/      # Phase 2 playback compilation and timing
@@ -541,21 +605,29 @@ Generated CMake and Ninja build outputs remain outside the source tree under `bu
 The current implementation sequence is:
 
 ```text
-Oscillator                     completed
+Oscillator                         completed
     ↓
-ADSR                           completed
+ADSR                               completed
     ↓
-Voice                          completed
+Voice                              completed
     ↓
-VoiceManager / polyphony       completed
+VoiceManager / polyphony           completed
     ↓
-Phase 2.5 playback runtime     completed
+Phase 2.5 playback runtime         completed
     ↓
-sample-accurate event dispatch
+sample-accurate event dispatch     completed
     ↓
-Gain / LPF / Soft Clip / Delay
+offline WAV verification           completed
     ↓
-integrated native verification
+PortAudio realtime host            implemented / stabilization in progress
+    ↓
+DSP Playground prototype           implemented
+    ↓
+raw oscillator preview
+    ↓
+LPF / Soft Clip / Delay
+    ↓
+final Phase 3 verification
 ```
 
 ## Current boundary
