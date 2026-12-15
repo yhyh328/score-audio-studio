@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
+#include <filesystem>
 
 #include "score_audio_studio/dsp_core/AudioEngine.hpp"
 
@@ -12,7 +12,7 @@ public:
         score_audio_studio::dsp_core::AudioEngine;
     void renderWavFile(
         AudioEngine& engine,
-        const std::string& path,
+        const std::filesystem::path& path,
         std::uint32_t totalFrames
     );
 

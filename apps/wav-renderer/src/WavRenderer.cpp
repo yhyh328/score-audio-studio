@@ -100,7 +100,7 @@ void writeWavHeader(
 
 void WavRenderer::renderWavFile(
     AudioEngine& engine,
-    const std::string& path,
+    const std::filesystem::path& path,
     const std::uint32_t totalFrames
 )
 {
