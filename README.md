@@ -185,7 +185,8 @@ Existing TypeScript baseline:
 
 Native development:
 
-- Windows 11 + WSL2 Ubuntu
+- Windows 11 (MSYS2 UCRT64)
+- WSL2 Ubuntu
 - a C++20-capable GCC or Clang compiler
 - CMake
 - Ninja
@@ -322,12 +323,10 @@ oscillator. A separate raw oscillator preview is planned for that purpose.
 
 #### Known limitations
 
-- Real-time PortAudio playback can still produce noise and underruns.
-  These issues have been observed in the current WSL2 development environment.
-- The displayed waveform is a final polyphonic mix rather than a raw
-  oscillator waveform.
-- The waveform visualization and real-time audio output are still experimental.
-- Offline WAV output is currently more reliable than real-time playback.
+- Real-time PortAudio playback on WSL2 Ubuntu may exhibit audible glitches and output underruns.
+- Native Windows (UCRT64) playback demonstrates better real-time audio stability than WSL2 Ubuntu under the tested conditions.
+- The displayed waveform is a final polyphonic mix rather than a raw oscillator waveform.
+- Cross-platform real-time playback stabilization is still in progress.
 
 #### Build and run
 
@@ -362,11 +361,20 @@ Offline rendering is also used while evaluating DSP Playground configurations, b
 
 #### Current app status
 
-Real-time playback currently contains noticeable noise and occasional underruns.
-Screen recording introduces additional latency, underruns, and audible distortion.
+Offline WAV renders generated on WSL2 Ubuntu and native Windows (UCRT64) exhibit no audible difference.
 
-[DSP Playground Demo Video](https://drive.google.com/file/d/1OUd1meXLsndIzease6xva9b3efgZgitt/view?usp=drive_link)
+Native Windows (UCRT64) demonstrates improved real-time playback stability compared to WSL2 Ubuntu.
 
+However, audible distortion remains in the recorded demo. Further investigation is required to determine whether it originates from DSP output, audio playback, screen recording, or video encoding.
+
+### DSP Playground Demo Video
+
+The following videos demonstrate real-time playback behavior across two development environments.
+
+[dsp-playground-261213-wsl-ubuntu.mp4](https://drive.google.com/file/d/1OUd1meXLsndIzease6xva9b3efgZgitt/view?usp=drive_link)
+[dsp-playground-261219-windows-ucrt64.mp4](https://drive.google.com/file/d/12eza9eLdwwV_E8Qi_9jO8dC9ziKVjui-/view?usp=sharing)
+
+Native Windows playback exhibits fewer audible glitches than WSL2 Ubuntu under the tested conditions.
 
 #### Google Benchmark
 
@@ -553,8 +561,11 @@ DSP Core
 └── PortAudio realtime playback
 ```
 
-Offline WAV rendering currently provides the more reliable audio evidence.
-Real-time PortAudio playback remains experimental and may still exhibit underruns or audible glitches in the current development environment.
+Offline WAV rendering provides a reliable baseline for DSP output verification across both environments.
+
+Native Windows (UCRT64) demonstrates improved real-time playback stability compared with WSL2 Ubuntu.
+
+Real-time playback behavior remains dependent on the host environment and audio backend.
 
 Unit and integration tests are added as implementation units are completed rather than being deferred until the end of Phase 3.
 

@@ -50,3 +50,7 @@ jobs:
 
       - name: Build PortAudio Player
         run: ./tools/build-portaudio-player-app.sh
+
+      - name: Verify Windows
+        shell: msys2 {0}
+        run: bash ./tools/verify-windows.sh

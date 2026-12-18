@@ -16,9 +16,13 @@ set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
 find_package(OpenGL REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(nlohmann_json REQUIRED)
-pkg_check_modules(GLFW REQUIRED glfw3)
-pkg_check_modules(PORTAUDIO
-    REQUIRED
+pkg_check_modules(
+    GLFW REQUIRED
+    IMPORTED_TARGET
+    glfw3
+)
+pkg_check_modules(
+    PORTAUDIO REQUIRED
     IMPORTED_TARGET
     portaudio-2.0
 )
@@ -92,8 +96,8 @@ target_include_directories(ImGuiFileDialog
 
 target_link_libraries(dsp_playground
 	PRIVATE
-	glfw
     OpenGL::GL
+    PkgConfig::GLFW
     nlohmann_json::nlohmann_json
     score_audio_studio::dsp_core
     ImGuiFileDialog

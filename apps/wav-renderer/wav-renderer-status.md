@@ -1,51 +1,58 @@
 # Wav Renderer Status
 
-## [20261213_200624.wav](./wav-evidences/20261213_200624.wav)
+## Summary
+There is no difference in audio quality between the WAV files generated on WSL (Ubuntu) and Windows (UCRT64).
+
+### `Sine Wave`
+[20261213_200624.wav](./wav-evidences/20261213_200624.wav)
+[20261213_200624.wav](./wav-evidences/20261219_010414.wav)
 - Description
     - The Wav Renderer currently produces clicking noises during playback.
     - It occurs when playback advances to the next event.
 - Build type: `Release`
 - Sample rate: `48000 Hz`
-- Wave type: `Sine`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
 - Number of voices: `4` (automatically set to 1, as a sine wave only has the fundamental harmonic)
 - Number of harmonics: `16`
 - Duration: `10 seconds`
 
-## [20261213_200633.wav](./wav-evidences/20261213_200633.wav)
+### `Triangle Wave`
+[20261213_200633.wav](./wav-evidences/20261213_200633.wav)
+[20261219_010419.wav](./wav-evidences/20261219_010419.wav)
 - Description
     - The Wav Renderer currently produces clicking noises during playback.
     - It occurs when playback advances to the next event.
 - Build type: `Release`
 - Sample rate: `48000 Hz`
-- Wave type: `Triangle`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
 - Number of voices: `4`
 - Number of harmonics: `16`
 - Duration: `10 seconds`
 
-## [20261213_200639.wav](./wav-evidences/20261213_200639.wav)
+### `Square Wave`
+[20261213_200639.wav](./wav-evidences/20261213_200639.wav)
+[20261219_010422.wav](./wav-evidences/20261219_010422.wav)
 - Description
     - The Wav Renderer currently produces clicking noises during playback.
     - It occurs when playback advances to the next event.
 - Build type: `Release`
 - Sample rate: `48000 Hz`
-- Wave type: `Square`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
 - Number of voices: `4`
 - Number of harmonics: `16`
 - Duration: `10 seconds`
 
-## [20261213_200643.wav](./wav-evidences/20261213_200643.wav)
+### `Sawtooth Wave`
+[20261213_200643.wav](./wav-evidences/20261213_200643.wav)
+[20261219_010426.wav](./wav-evidences/20261219_010426.wav)
 - Description
     - The Wav Renderer currently produces clicking noises during playback.
     - It occurs when playback advances to the next event.
 - Build type: `Release`
 - Sample rate: `48000 Hz`
-- Wave type: `Sawtooth`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
 - Number of voices: `4`
