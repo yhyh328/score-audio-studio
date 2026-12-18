@@ -365,7 +365,7 @@ Offline rendering is also used while evaluating DSP Playground configurations, b
 Real-time playback currently contains noticeable noise and occasional underruns.
 Screen recording introduces additional latency, underruns, and audible distortion.
 
-[DSP Playground Demo Video](./apps/dsp-playground/docs/dsp-playground-261213.mp4)
+[DSP Playground Demo Video](https://drive.google.com/file/d/1OUd1meXLsndIzease6xva9b3efgZgitt/view?usp=drive_link)
 
 
 #### Google Benchmark
