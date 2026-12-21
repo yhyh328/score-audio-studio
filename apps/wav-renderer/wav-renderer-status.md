@@ -4,7 +4,7 @@
 - The Wav Renderer currently produces clicking noises during playback.
 - It occurs when playback advances to the next event.
 - Clicking noises decrease as `Number of voices`, without ever reaching zero.
-- For additive synthesis waveforms, crackling noise still remains despite increasing the number of voices, which is likely due to the lack of normalization.
+- Increasing the number of voices generally reduces waveform discontinuities at note transitions, with no further change observed between 12 and 16 voices in the current test. However, audible artifacts remain. Possible contributing factors include voice transitions, overlapping release tails, and output clipping caused by accumulated polyphonic gain. Further testing is required to isolate the causes.
 
 
 ### `Sine Wave`
