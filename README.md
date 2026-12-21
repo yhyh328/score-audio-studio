@@ -359,6 +359,23 @@ Offline rendering is also used while evaluating DSP Playground configurations, b
 - [WAV File List](./apps/wav-renderer/wav-evidences/)
 - [WAV Renderer Status](./apps/wav-renderer/wav-renderer-status.md)
 
+##### PCM Analysis — Voice Count Comparison
+
+![Sine Wave PCM Analysis](./apps/wav-renderer/wav-evidences/sine-analysis.png)
+
+[Detailed PCM Analysis](./apps/wav-renderer/wav-evidences/sine-analysis.md)
+
+PCM analysis of sine-wave output with 4, 8, 12, and 16 voices
+shows a reduction in note-boundary discontinuities as the
+voice count increases.
+
+The 12-voice and 16-voice WAV outputs are byte-for-byte identical
+under the current test conditions.
+
+However, samples near the PCM amplitude limits increase with
+polyphony. Further investigation is required to distinguish
+voice-transition artifacts from output clipping.
+
 #### Current app status
 
 Offline WAV renders generated on WSL2 Ubuntu and native Windows (UCRT64) exhibit no audible difference.
