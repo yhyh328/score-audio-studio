@@ -49,12 +49,7 @@ public:
         std::uint32_t endFrame
     ) noexcept;
     void noteOff() noexcept;
-    void stealVoice(
-        std::uint64_t key,
-        std::uint32_t noteId,
-        std::uint8_t midiNoteNumber,
-        float velocity
-    ) noexcept;
+    void stealVoice() noexcept;
     void reset() noexcept;
 
     [[nodiscard]] bool isActive() const noexcept;
@@ -62,7 +57,6 @@ public:
     [[nodiscard]] float getLevel() const noexcept;
     [[nodiscard]] std::uint64_t getKey() const noexcept;
     [[nodiscard]] std::uint32_t getNoteId() const noexcept;
-    [[nodiscard]] bool hasNextNote() const noexcept;
 
 private:
     /**
@@ -79,13 +73,6 @@ private:
     AdsrEnvelope adsr_;
 
     float velocity_{0.0f};
-
-    bool hasNextNote_{false};
-
-    std::uint64_t nextKey_{0};
-    std::uint32_t nextNoteId_{0};
-    std::uint8_t nextMidiNoteNumber_{0};
-    float nextVelocity_{0.0f};
 
     /**
      * "active_" becomes true, since this voice is playing.

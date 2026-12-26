@@ -52,6 +52,7 @@ private:
     std::size_t maxVoices_{};
     std::uint64_t voiceKey_{1};
     std::vector<Voice> voices_{};
+    std::vector<Voice> stealTails_{};
 
     [[nodiscard]] Voice* allocate() noexcept;
     [[nodiscard]] Voice* findVoice(

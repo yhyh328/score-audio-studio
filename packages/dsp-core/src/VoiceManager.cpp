@@ -15,6 +15,7 @@ void VoiceManager::prepare(
     sampleRate_ = sampleRate;
     maxVoices_ = maxVoices;
     voices_.resize(maxVoices);
+    stealTails_.resize(maxVoices);
     for (Voice& voice: voices_) {
         voice.prepare(
             sampleRate,
@@ -40,20 +41,47 @@ std::uint64_t VoiceManager::noteOn(
     }
     const std::uint64_t key = voiceKey_++;
     if (voice->isActive()) {
-        voice->stealVoice(
-            key,
-            noteId,
-            midiNoteNumber,
-            velocity
-        );
-    } else {
-        voice->noteOn(
-            key,
-            noteId,
-            midiNoteNumber,
-            velocity
-        );
+        Voice* tail = nullptr;
+
+        // Find an inactive tail slot
+        for (Voice& candidate : stealTails_) {
+            if (!candidate.isActive()) {
+                tail = &candidate;
+                break;
+            }
+        }
+
+        if (tail == nullptr) {
+            // find a voice with the lowest envelope level
+            for (Voice& candidate : stealTails_) {
+                if (
+                    tail == nullptr ||
+                    candidate.getLevel() < tail->getLevel()
+                ) {
+                    tail = &candidate;
+                }
+            }
+        }
+
+        if (tail == nullptr) { // no candidate
+            return 0;
+        }
+
+        // preserve the previous note
+        *tail = *voice;
+
+        // fade out the previous
+        tail->stealVoice();
+
+        // reuse the original voice immediately
+        voice->reset();
     }
+    voice->noteOn(
+        key,
+        noteId,
+        midiNoteNumber,
+        velocity
+    );
     return key;
 }  // VoiceManager::noteOn
 
@@ -91,9 +119,6 @@ Voice* VoiceManager::allocate() noexcept
     float lowestLevel = 1.0f;
     for (i = 0; i < maxVoices_; ++i) {
         const Voice& voice = voices_[i];
-        if (voice.hasNextNote()) {
-            continue;
-        }
         const bool isReleasing = voice.isReleasing();
         const float level = voice.getLevel();
         if (isReleasing && level <= lowestLevel) {
@@ -113,18 +138,15 @@ Voice* VoiceManager::allocate() noexcept
     std::uint64_t oldestKey = 0xffff'ffff'ffff'ffffULL;
     for (i = 0; i < maxVoices_; ++i) {
         const Voice& voice = voices_[i];
-        if (voice.hasNextNote()) {
-            continue;
-        }
         const std::uint64_t voiceKey = voice.getKey();
         if (voiceKey <= oldestKey) {
             j = i;
             oldestKey = voiceKey;
         }
     }
-    Voice& voice = voices_[j];
+
     if (j < maxVoices_) {
-        return &voice;
+        return &voices_[j];
     }
     return nullptr;
 }  // VoiceManager::allocate
@@ -139,6 +161,16 @@ void VoiceManager::render(
     for (Voice& voice : voices_) {
         if (voice.isActive()) {
             voice.render(
+                left,
+                right,
+                startFrame,
+                endFrame
+            );
+        }
+    }
+    for (Voice& tail : stealTails_) {
+        if (tail.isActive()) {
+            tail.render(
                 left,
                 right,
                 startFrame,
@@ -189,6 +221,9 @@ void VoiceManager::reset() noexcept
 {
     for (Voice& voice : voices_) {
         voice.reset();
+    }
+    for (Voice& tail : stealTails_) {
+        tail.reset();
     }
 }  // VoiceManager::reset
 

@@ -322,24 +322,18 @@ int main()
                         // check that the key is not same with previous one
                         assert(voiceLey != voiceJey);
 
-                        // this test assumes that every voice steals it's previous voice
-                        const auto stealFrames = static_cast<std::uint32_t>(
-                            std::round(kSampleRate * 0.005)
-                        );
-                        // because the current voice is being stolen,
-                        // next voice is inactive
-                        assert(!manager.isVoiceActive(nextNoteId));
-                        // it doesn't reach to gain 0
-                        manager.render(l, r, 0, stealFrames - 1);
-                        // still inactive
-                        assert(!manager.isVoiceActive(nextNoteId));
-                        // it reaches to idle
-                        manager.render(l, r, stealFrames - 1, stealFrames);
-                        // finally next voice is active
+                        
                         // check a voice with the new voice is active
                         assert(manager.isVoiceActive(nextNoteId));
                         // check the previous voice is not active more
                         assert(!manager.isVoiceActive(noteIds[i - 1]));
+                        // this assumes that every voice steals it's previous voice
+                        const auto stealFrames = static_cast<std::uint32_t>(
+                            std::round(kSampleRate * 0.005)
+                        );
+                        manager.render(l, r, 0, stealFrames);
+                        // the new note must remain active
+                        assert(manager.isVoiceActive(nextNoteId));
                     }
                     nextNoteId++;
                     voiceJey = voiceKey;

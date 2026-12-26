@@ -72,21 +72,6 @@ void Voice::render(
     for (std::uint32_t i = startFrame; i < endFrame; ++i) {
         adsr_.process();
         if (adsr_.isIdle()) {
-            if (hasNextNote_) {
-                const std::uint64_t key = nextKey_;
-                const std::uint32_t noteId = nextNoteId_;
-                const std::uint8_t midiNoteNumber =
-                    nextMidiNoteNumber_;
-                const float velocity = nextVelocity_;
-                reset();
-                noteOn(
-                    key,
-                    noteId,
-                    midiNoteNumber,
-                    velocity
-                );
-                continue;
-            }
             #ifndef NDEBUG
             assert(releasing_);
             #endif
@@ -115,21 +100,10 @@ void Voice::noteOff() noexcept
     releasing_ = true;
 }  // Voice::noteOff
 
-void Voice::stealVoice(
-    const std::uint64_t key,
-    const std::uint32_t noteId,
-    const std::uint8_t midiNoteNumber,
-    const float velocity
-) noexcept
+void Voice::stealVoice() noexcept
 {
     assert(active_);
-    assert(key != 0);
-
-    nextKey_ = key;
-    nextNoteId_ = noteId;
-    nextMidiNoteNumber_ = midiNoteNumber;
-    nextVelocity_ = velocity;
-    hasNextNote_ = true;
+    assert(key_ != 0);
 
     adsr_.stealVoice();
     releasing_ = true;
@@ -140,11 +114,6 @@ void Voice::reset() noexcept
     key_ = 0;
     noteId_ = 0;
     velocity_ = 0.0f;
-    hasNextNote_ = false;
-    nextKey_ = 0;
-    nextNoteId_ = 0;
-    nextMidiNoteNumber_ = 0;
-    nextVelocity_ = 0.0f;
     osc_.reset();
     adsr_.reset();
     active_ = false;
@@ -175,10 +144,5 @@ std::uint32_t Voice::getNoteId() const noexcept
 {
     return noteId_;
 }  // Voice::getNoteId  
-
-bool Voice::hasNextNote() const noexcept
-{
-    return hasNextNote_;
-}  // Voice::hasNextNote
 
 }  // namespace
