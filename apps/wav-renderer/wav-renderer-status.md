@@ -1,13 +1,25 @@
 # Wav Renderer Status
 
 ## Summary
-- The Wav Renderer currently produces clicking noises during playback.
-- It occurs when playback advances to the next event.
-- Clicking noises decrease as `Number of voices`, without ever reaching zero.
-- Increasing the number of voices generally reduces waveform discontinuities at note transitions, with no further change observed between 12 and 16 voices in the current test. However, audible artifacts remain. Possible contributing factors include voice transitions, overlapping release tails, and output clipping caused by accumulated polyphonic gain. Further testing is required to isolate the causes.
+Introducing a 5 ms fade-out during voice stealing noticeably reduced audible clicks at note transitions, although some artifacts remain.
+
+Under the tested conditions (Sine wave, 4 voices, 48 kHz), the maximum sample discontinuity at note boundaries decreased from approximately 0.4404 to 0.0190, a reduction of about 95.7%.
+
+The peak and RMS levels remained similar, suggesting that the improvement was not simply caused by reducing the overall output volume.
+
+Further testing is required to verify the voice-stealing implementation and investigate the remaining audio artifacts.
 
 
 ### `Sine Wave`
+[20261226_164020.wav](./wav-evidences/20261226_164020.wav)
+- Build type: `Release` (from WSL-Ubuntu)
+- Sample rate: `48000 Hz`
+- Engine max block size: `8192 frames`
+- Offline renderer block size: `512 frames`
+- **Number of voices: `4`**
+- Number of harmonics: `16` (automatically set to 1, as a sine wave only has the fundamental harmonic)
+- Duration: `10 seconds`
+
 [20261220_213208.wav](./wav-evidences/20261220_213208.wav)
 - Build type: `Release` (from WSL-Ubuntu)
 - Sample rate: `48000 Hz`
@@ -45,6 +57,15 @@
 - Duration: `10 seconds`
 
 ### `Triangle Wave`
+[20261226_164025.wav](./wav-evidences/20261226_164025.wav)
+- Build type: `Release` (from WSL-Ubuntu)
+- Sample rate: `48000 Hz`
+- Engine max block size: `8192 frames`
+- Offline renderer block size: `512 frames`
+- **Number of voices: `4`**
+- Number of harmonics: `16`
+- Duration: `10 seconds`
+
 [20261220_213217.wav](./wav-evidences/20261220_213217.wav)
 - Build type: `Release` (from WSL-Ubuntu)
 - Sample rate: `48000 Hz`
@@ -82,6 +103,15 @@
 - Duration: `10 seconds`
 
 ### `Square Wave`
+[20261226_164028.wav](./wav-evidences/20261226_164028.wav)
+- Build type: `Release` (from WSL-Ubuntu)
+- Sample rate: `48000 Hz`
+- Engine max block size: `8192 frames`
+- Offline renderer block size: `512 frames`
+- Number of voices: `4`
+- Number of harmonics: `16`
+- Duration: `10 seconds`
+
 [20261220_213221.wav](./wav-evidences/20261220_213221.wav)
 - Build type: `Release` (from WSL-Ubuntu)
 - Sample rate: `48000 Hz`
@@ -119,12 +149,21 @@
 - Duration: `10 seconds`
 
 ### `Sawtooth Wave`
+[20261226_164031.wav](./wav-evidences/20261226_164031.wav)
+- Build type: `Release` (from WSL-Ubuntu)
+- Sample rate: `48000 Hz`
+- Engine max block size: `8192 frames`
+- Offline renderer block size: `512 frames`
+- **Number of voices**: `4`
+- Number of harmonics: `16`
+- Duration: `10 seconds`
+
 [20261220_213224.wav](./wav-evidences/20261220_213224.wav)
 - Build type: `Release` (from WSL-Ubuntu)
 - Sample rate: `48000 Hz`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
-- Number of voices: `4`
+- **Number of voices**: `4`
 - Number of harmonics: `16`
 - Duration: `10 seconds`
 
@@ -133,7 +172,7 @@
 - Sample rate: `48000 Hz`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
-- Number of voices: `8`
+- **Number of voices**: `8`
 - Number of harmonics: `16`
 - Duration: `10 seconds`
 
@@ -142,7 +181,7 @@
 - Sample rate: `48000 Hz`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
-- Number of voices: `12`
+- **Number of voices**: `12`
 - Number of harmonics: `16`
 - Duration: `10 seconds`
 
@@ -151,6 +190,6 @@
 - Sample rate: `48000 Hz`
 - Engine max block size: `8192 frames`
 - Offline renderer block size: `512 frames`
-- Number of voices: `16`
+- **Number of voices**: `16`
 - Number of harmonics: `16`
 - Duration: `10 seconds`
