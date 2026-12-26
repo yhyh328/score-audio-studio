@@ -367,6 +367,14 @@ void openGUIApplication(GLFWwindow* window)
 			==
 			std::end(isSetInstruments)
 		) {
+			for (const auto& instSettings : instSettingsVec) {
+				double currReleaseSeconds =
+					instSettings->adsrSettings.releaseSeconds;
+				longestReleaseSeconds = std::max(
+					longestReleaseSeconds,
+					currReleaseSeconds
+				);
+			}
 			renderSeconds =
 				scoreSeconds + longestReleaseSeconds;
 			isSetRenderSeconds = true;
