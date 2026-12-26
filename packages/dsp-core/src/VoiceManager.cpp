@@ -34,17 +34,30 @@ std::uint64_t VoiceManager::noteOn(
      * noteOn() returns the voice key 
      * required to match the corresponding noteOff()
      */
-    Voice& voice = allocate();
-    voice.noteOn(
-        voiceKey_++,
-        noteId,
-        midiNoteNumber,
-        velocity
-    );
-    return voice.getKey();
+    Voice* voice = allocate();
+    if (voice == nullptr) {
+        return 0; // No voice available for this note
+    }
+    const std::uint64_t key = voiceKey_++;
+    if (voice->isActive()) {
+        voice->stealVoice(
+            key,
+            noteId,
+            midiNoteNumber,
+            velocity
+        );
+    } else {
+        voice->noteOn(
+            key,
+            noteId,
+            midiNoteNumber,
+            velocity
+        );
+    }
+    return key;
 }  // VoiceManager::noteOn
 
-Voice& VoiceManager::allocate() noexcept
+Voice* VoiceManager::allocate() noexcept
 {
     /**
      * Voice allocation order:
@@ -68,7 +81,7 @@ Voice& VoiceManager::allocate() noexcept
             !voice.isReleasing()
         )
         {
-            return voice;
+            return &voice;
         }
     }
 
@@ -78,6 +91,9 @@ Voice& VoiceManager::allocate() noexcept
     float lowestLevel = 1.0f;
     for (i = 0; i < maxVoices_; ++i) {
         const Voice& voice = voices_[i];
+        if (voice.hasNextNote()) {
+            continue;
+        }
         const bool isReleasing = voice.isReleasing();
         const float level = voice.getLevel();
         if (isReleasing && level <= lowestLevel) {
@@ -87,8 +103,7 @@ Voice& VoiceManager::allocate() noexcept
     }
     if (j < maxVoices_) {
         Voice& voice = voices_[j];
-        voice.reset();
-        return voice;
+        return &voice;
     }
 
     // 3. find the smallest key, which means the oldest
@@ -98,6 +113,9 @@ Voice& VoiceManager::allocate() noexcept
     std::uint64_t oldestKey = 0xffff'ffff'ffff'ffffULL;
     for (i = 0; i < maxVoices_; ++i) {
         const Voice& voice = voices_[i];
+        if (voice.hasNextNote()) {
+            continue;
+        }
         const std::uint64_t voiceKey = voice.getKey();
         if (voiceKey <= oldestKey) {
             j = i;
@@ -105,8 +123,10 @@ Voice& VoiceManager::allocate() noexcept
         }
     }
     Voice& voice = voices_[j];
-    voice.reset();
-    return voice;
+    if (j < maxVoices_) {
+        return &voice;
+    }
+    return nullptr;
 }  // VoiceManager::allocate
 
 void VoiceManager::render(

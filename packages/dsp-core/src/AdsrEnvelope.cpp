@@ -88,6 +88,21 @@ void AdsrEnvelope::setReleaseFeatures(
     isSetFeatures_[4] = true;
 }  // AdsrEnvelope::setReleaseFeatures
 
+void AdsrEnvelope::setVoiceStealFeatures() noexcept
+{
+    assert
+    (
+        isSetFeatures_[4] && "Set Release first"
+    );
+    assert(0.0 <= voiceStealSeconds_);
+    StageFeatures features = {
+        .seconds = voiceStealSeconds_,
+        .targetGain = 0.0f // always zero
+    };
+    adsrSettings_[5] = features;
+    isSetFeatures_[5] = true;
+}  // AdsrEnvelope::setVoiceStealFeatures
+
 void AdsrEnvelope::prepare(
     const double sampleRate,
     const EnvelopeCurve curve
@@ -95,7 +110,7 @@ void AdsrEnvelope::prepare(
 {
     assert
     (
-        isSetFeatures_[4] && "Set Release first"
+        isSetFeatures_[5] && "Set Voice Steal first"
     );
     assert
     (
@@ -116,7 +131,7 @@ void AdsrEnvelope::prepare(
     }
     curve_ = curve;
 
-    for (std::size_t i = 1; i < 5; ++i) {
+    for (std::size_t i = 1; i < 6; ++i) {
         const double seconds = adsrSettings_[i].seconds;
         const double roundedSamples = std::round(
             sampleRate_ * seconds
@@ -170,9 +185,15 @@ void AdsrEnvelope::skipZeroSampleStage(
 ) noexcept
 {
     gain_ = targetGain_;
-    std::size_t nextIndex = (index + 1) % 5;
-    EnvelopeStage nextStage = static_cast<EnvelopeStage>(nextIndex);
-    setStage(nextStage);
+    if (index == 5) {
+        setStage(EnvelopeStage::Idle);
+        return;
+    }
+    else {
+        std::size_t nextIndex = (index + 1) % 5;
+        EnvelopeStage nextStage = static_cast<EnvelopeStage>(nextIndex);
+        setStage(nextStage);
+    }
 }  // AdsrEnvelope::skipZeroSampleStage
 
 void AdsrEnvelope::process() noexcept
@@ -190,6 +211,9 @@ void AdsrEnvelope::process() noexcept
         case EnvelopeStage::Sustain:
             break;
         case EnvelopeStage::Release:
+            updateGain();
+            break;
+        case EnvelopeStage::voiceSteal:
             updateGain();
             break;
     }
@@ -230,9 +254,15 @@ void AdsrEnvelope::updateGain() noexcept
 
     if (totalSamples <= elapsedSamples_) {
         gain_ = targetGain_;
-        EnvelopeStage nextStage =\
-            static_cast<EnvelopeStage>((index + 1) % 5);
-        setStage(nextStage);
+        if (stage_ == EnvelopeStage::voiceSteal) {
+            EnvelopeStage nextStage = EnvelopeStage::Idle;
+            setStage(nextStage);
+        }
+        else {
+            EnvelopeStage nextStage =\
+                static_cast<EnvelopeStage>((index + 1) % 5);
+            setStage(nextStage);
+        }
     }
 
 }  // AdsrEnvelope::updateGain
@@ -241,6 +271,11 @@ void AdsrEnvelope::noteOff() noexcept
 {
     setStage(EnvelopeStage::Release);
 }  // AdsrEnvelope::noteOff
+
+void AdsrEnvelope::stealVoice() noexcept
+{
+    setStage(EnvelopeStage::voiceSteal);
+}  // AdsrEnvelope::stealVoice  
 
 void AdsrEnvelope::reset() noexcept
 {

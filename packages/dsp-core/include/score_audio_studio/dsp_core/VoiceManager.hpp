@@ -53,7 +53,7 @@ private:
     std::uint64_t voiceKey_{1};
     std::vector<Voice> voices_{};
 
-    [[nodiscard]] Voice& allocate() noexcept;
+    [[nodiscard]] Voice* allocate() noexcept;
     [[nodiscard]] Voice* findVoice(
         const std::uint32_t noteId
     ) noexcept;

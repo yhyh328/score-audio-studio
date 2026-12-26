@@ -12,7 +12,8 @@ enum class EnvelopeStage
     Attack, // noteOn
     Decay,  // approaching sustain gain
     Sustain,// holding sustain gain
-    Release // noteOff
+    Release, // noteOff
+    voiceSteal // voice stealing
 };
 
 enum class EnvelopeCurve
@@ -49,6 +50,7 @@ public:
     void setReleaseFeatures(
         const double seconds
     ) noexcept;
+    void setVoiceStealFeatures() noexcept;
 
     void prepare(
         const double sampleRate,
@@ -59,6 +61,8 @@ public:
     void process() noexcept; // Advances the envelope by one sample.
     void noteOff() noexcept; // Starts the Release stage.
 
+    void stealVoice() noexcept; // Starts the voiceSteal stage.
+
     // Resets the envelope to the idle state while preserving its settings.
     void reset() noexcept;
     // Clears all attack, decay, sustain, and release settings.
@@ -68,12 +72,12 @@ public:
     [[nodiscard]] bool isIdle() const noexcept;
 
 private:
-    StageFeatures adsrSettings_[5]{};
+    StageFeatures adsrSettings_[6]{};
 
     // The number of samples for each stage.
-    std::uint32_t adsrSamples_[5]{};
+    std::uint32_t adsrSamples_[6]{};
     
-    bool isSetFeatures_[5]{};
+    bool isSetFeatures_[6]{};
 
     double sampleRate_{
         std::numeric_limits<double>::quiet_NaN()
@@ -91,6 +95,9 @@ private:
     float gain_{};          // Current envelope gain
     float targetGain_{};    // Destination gain
     float gainIncrement_{}; // Gain added per sample
+
+    // Temporarily, five miliseconds.
+    double voiceStealSeconds_{0.005};
 
     void setStage(
         const EnvelopeStage stage

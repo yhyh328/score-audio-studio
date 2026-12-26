@@ -194,6 +194,7 @@ namespace
         );
         envelope.setSustainFeatures(sustainSeconds);
         envelope.setReleaseFeatures(releaseSeconds);
+        envelope.setVoiceStealFeatures();
 
         /**
          * 2. Prepare ADSR envelope.
