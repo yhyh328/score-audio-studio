@@ -359,14 +359,13 @@ void openGUIApplication(GLFWwindow* window)
 		}
 
 		if (
-			!isSetRenderSeconds
-			&&
 			!isSetInstruments.empty()
 			&&
 			std::ranges::find(isSetInstruments, false)
 			==
 			std::end(isSetInstruments)
 		) {
+			longestReleaseSeconds = 0.0;
 			for (const auto& instSettings : instSettingsVec) {
 				double currReleaseSeconds =
 					instSettings->adsrSettings.releaseSeconds;
