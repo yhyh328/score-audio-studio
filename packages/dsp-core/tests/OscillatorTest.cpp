@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cassert>
+#include <cmath>
 #include <ctime>
 #include <fstream>
 #include <filesystem>
@@ -205,31 +206,61 @@ namespace {
             &&
             "Wrong Sample"
         );
-        assert
-        (
-            nearlyEqual(spin090,  1.0)
-            &&
-            "Wrong Sample"
-        );
+        if (osc.normType == NormType::SignalRMS) {
+            /**
+             * At phase 0.25:
+             * 1 / sqrt(1 / 2)
+             * = sqrt(2), approximately 1.4142135623730951
+             */
+            assert
+            (
+                nearlyEqual(spin090,  1.4142135623730951)
+                &&
+                "Wrong Sample"
+            );
+        }
+        else {
+            assert
+            (
+                nearlyEqual(spin090,  1.0)
+                &&
+                "Wrong Sample"
+            );
+        }
         assert
         (
             nearlyEqual(spin180,  0.0)
             &&
             "Wrong Sample"
         );
-        assert
-        (
-            nearlyEqual(spin270, -1.0)
-            &&
-            "Wrong Sample"
-        );
+        if (osc.normType == NormType::SignalRMS) {
+            /**
+             * At phase 0.75:
+             * -1 / sqrt(1 / 2)
+             * = -sqrt(2), approximately -1.4142135623730951
+             */
+            assert
+            (
+                nearlyEqual(spin270, -1.4142135623730951)
+                &&
+                "Wrong Sample"
+            );
+        }
+        else {
+            assert
+            (
+                nearlyEqual(spin270, -1.0)
+                &&
+                "Wrong Sample"
+            );
+        }
         if (gGenerateInputs) {
             const std::string dirName = "test-default-sine";
             generateInputs(dirName, WaveType::Sine, {&samples}, circle * 10);
         }
     } // testDefaultSine
 
-    void testDefaultWaveForms()
+    void testDefaultWaveForms(NormType normType)
     {
         /**
          * designating "WaveType", but no "numHarmonics".
@@ -242,6 +273,7 @@ namespace {
         for (const auto& type : kWaveTypes) {
             Oscillator osc;
             osc.prepare(kSampleRate);
+            osc.normType = normType;
             osc.setWaveType(type);
             osc.setFrequency(kMidiNoteNumber);  // 220.0 Hz
 
@@ -270,24 +302,54 @@ namespace {
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin090,  1.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.25:
+                         * 1 / sqrt(1 / 2)
+                         * = sqrt(2), approximately 1.4142135623730951
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090,  1.4142135623730951)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else {
+                        assert
+                        (
+                            nearlyEqual(spin090,  1.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     assert
                     (
                         nearlyEqual(spin180,  0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin270, -1.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.75:
+                         * -1 / sqrt(1 / 2)
+                         * = -sqrt(2), approximately -1.4142135623730951
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -std::sqrt(2.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else {
+                        assert
+                        (
+                            nearlyEqual(spin270, -1.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     break;
                 case WaveType::Triangle:
                     assert
@@ -296,24 +358,96 @@ namespace {
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin090,  10.0 / 9.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        assert
+                        (
+                            nearlyEqual(spin090,  10.0 / 9.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        assert
+                        (
+                            nearlyEqual(spin090,  10.0 / 9.0 * (9.0 / 10.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.25:
+                         * (1 + 1/9) / sqrt((1 + 0 + 1/9²) / 3)
+                         * = 10 / sqrt(82/3), approximately 1.9127301391900147
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090, 1.9127301391900147)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.25:
+                         * (1 + 1/9) / sqrt((1 + 0 + 1/9²) / 2)
+                         * = 10 / sqrt(41), approximately 1.5617376188860606
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090, 1.5617376188860606)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     assert
                     (
                         nearlyEqual(spin180,   0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin270, -10.0 / 9.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        assert
+                        (
+                            nearlyEqual(spin270,  -10.0 / 9.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        assert
+                        (
+                            nearlyEqual(spin270,  -10.0 / 9.0 * (9.0 / 10.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.75:
+                         * (-1 - 1/9) / sqrt((1 + 0 + 1/9²) / 3)
+                         * = -10 / sqrt(82/3)
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -10.0 / std::sqrt(82.0 / 3.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.75:
+                         * (-1 - 1/9) / sqrt((1 + 0 + 1/9²) / 2)
+                         * = -10 / sqrt(41), approximately -1.5617376188860606
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -1.5617376188860606)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     break;
                 case WaveType::Square:
                     assert
@@ -322,24 +456,96 @@ namespace {
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin090,  2.0 / 3.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        assert
+                        (
+                            nearlyEqual(spin090,  2.0 / 3.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        assert
+                        (
+                            nearlyEqual(spin090,  2.0 / 3.0 * (3.0 / 4.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.25:
+                         * (1 - 1/3) / sqrt((1 + 0 + 1/9) / 3)
+                         * = 2 / sqrt(10/3), approximately 1.0954451150103324
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090, 2.0 / std::sqrt(10.0 / 3.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.25:
+                         * (1 - 1/3) / sqrt(1 / 2)
+                         * = 2 / sqrt(5), approximately 0.894427190999916
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090, 2.0 / std::sqrt(10.0 / 2.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     assert
                     (
                         nearlyEqual(spin180,  0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin270, -2.0 / 3.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        assert
+                        (
+                            nearlyEqual(spin270, -2.0 / 3.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        assert
+                        (
+                            nearlyEqual(spin270, -2.0 / 3.0 * (3.0 / 4.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.75:
+                         * (-1 + 1/3) / sqrt((1 + 0 + 1/9) / 3)
+                         * = -2 / sqrt(10/3), approximately -1.0954451150103324
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -1.0954451150103324)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.75:
+                         * (-1 + 1/3) / sqrt((1 + 0 + 1/9) / 2)
+                         * = -2 / sqrt(5), approximately -0.894427190999916
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -0.894427190999916)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     break;
                 case WaveType::Sawtooth:
                     assert
@@ -348,37 +554,109 @@ namespace {
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin090,  1.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        assert
+                        (
+                            nearlyEqual(spin090,  1.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        assert
+                        (
+                            nearlyEqual(spin090,  1.0 * (2.0 / 3.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.25 the second sine term is zero:
+                         * 1 / sqrt((1 + 1/4) / 2)
+                         * = 2 / sqrt(5/2), approximately 1.2649110640673518
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090, 2.0 / std::sqrt(5.0 / 2.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.25 the second sine term is zero:
+                         * 1 / sqrt((1 + 1/4) / 2)
+                         * = 2 / sqrt(5/2), approximately 1.2649110640673518
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090, 2.0 / std::sqrt(5.0 / 2.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     assert
                     (
                         nearlyEqual(spin180,  0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin270, -1.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        assert
+                        (
+                            nearlyEqual(spin270, -1.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        assert
+                        (
+                            nearlyEqual(spin270, -1.0 * (2.0 / 3.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.75 the second sine term is zero:
+                         * -1 / sqrt((1 + 1/4) / 2)
+                         * = -2 / sqrt(5/2), approximately -1.2649110640673518
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -1.2649110640673518)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.75 the second sine term is zero:
+                         * -1 / sqrt((1 + 1/4) / 2)
+                         * = -2 / sqrt(5/2), approximately -1.2649110640673518
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -2.0 / std::sqrt(5.0 / 2.0))
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     break;
                 default:
                     assert(false && "Wrong Wave Type");
                     break;
             }
-            if (gGenerateInputs) {
+            if (gGenerateInputs && normType == Oscillator{}.normType) {
                 const std::string dirName = "test-default-wave-forms";
                 generateInputs(dirName, type, {&samples}, circle * 10);
             }
         }
     }  // testDefaultWaveForms
 
-    void testHarmonicLimit()
+    void testHarmonicLimit(NormType normType)
     {
         /** designating both "WaveType" and "numHarmonics".
          * according to the project contract,
@@ -394,11 +672,36 @@ namespace {
          * - Sawtooth    1             ⇒ 2
          * - Sawtooth    more than 64  ⇒ 64
          */
-        const std::uint8_t excessiveNumHarmonics = 65;
+        constexpr std::uint8_t excessiveNumHarmonics = 65;
+        constexpr int harmonicLimit = 64;
+
+        double oddSampleAt90 = 0.0;
+        double oddSquaredSum = 0.0;
+        double oddFourthPowerSum = 0.0;
+        double allSquaredSum = 0.0;
+        for (int harmonic = 1; harmonic <= harmonicLimit; ++harmonic) {
+            const double reciprocal = 1.0 / harmonic;
+            const double squared = reciprocal * reciprocal;
+            allSquaredSum += squared;
+            if (harmonic % 2 != 0) {
+                oddSampleAt90 += harmonic % 4 == 1 ? reciprocal : -reciprocal;
+                oddSquaredSum += squared;
+                oddFourthPowerSum += squared * squared;
+            }
+        }
+
+        // CoeffRMS includes all 64 slots, even when an even coefficient is zero.
+        const double triangleRmsSample = oddSquaredSum
+            / std::sqrt(oddFourthPowerSum / harmonicLimit);
+        const double squareRmsSample = oddSampleAt90
+            / std::sqrt(oddSquaredSum / harmonicLimit);
+        const double sawtoothRmsSample = oddSampleAt90
+            / std::sqrt(allSquaredSum / harmonicLimit);
 
         for (const auto& type : kWaveTypes) {
             Oscillator osc;
             osc.prepare(kSampleRate);
+            osc.normType = normType;
             osc.setWaveType(type, excessiveNumHarmonics);
             osc.setFrequency(kMidiNoteNumber);  // 220.0 Hz
 
@@ -427,122 +730,255 @@ namespace {
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin090,   1.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.25:
+                         * 1 / sqrt(1 / 2)
+                         * = sqrt(2), approximately 1.4142135623730951
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090,  1.4142135623730951)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else {
+                        assert
+                        (
+                            nearlyEqual(spin090,  1.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     assert
                     (
                         nearlyEqual(spin180,   0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert(
-                        nearlyEqual(spin270,  -1.0)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::SignalRMS) {
+                        /**
+                         * At phase 0.75:
+                         * -1 / sqrt(1 / 2)
+                         * = -sqrt(2), approximately -1.4142135623730951
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270,  -1.4142135623730951)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else {
+                        assert
+                        (
+                            nearlyEqual(spin270,  -1.0)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
                     break;
-                case WaveType::Triangle:
+                case WaveType::Triangle: {
                     /**
-                     * At phase 0.25:
+                     * At phase 0.25 the alternating signs of the odd
+                     * coefficients and sine terms cancel:
                      * 1 + 1/3² + 1/5² + ... + 1/63²
-                     * = approximately 1.2258886857019062
+                     * = approximately 1.2258886857019062.
+                     *
+                     * SUM divides by the same sum, giving 1.0.
+                     * CoeffRMS divides by sqrt((1 + 1/3⁴ + ... + 1/63⁴) / 64),
+                     * giving approximately 9.735920767441772.
+                     * At phase 0.75 the corresponding samples are negative.
                      */
-                    assert
-                    (
-                        nearlyEqual(spin000,  0.0)
-                        &&
-                        "Wrong Sample"
-                    );
-                    assert
-                    (
-                        nearlyEqual(spin090,  1.2258886857019062)
-                        &&
-                        "Wrong Sample"
-                    );
-                    assert
-                    (
-                        nearlyEqual(spin180,  0.0)
-                        &&
-                        "Wrong Sample"
-                    );
-                    assert
-                    (
-                        nearlyEqual(spin270, -1.2258886857019062)
-                        &&
-                        "Wrong Sample"
-                    );
+                    double expectedAt90 = oddSquaredSum;
+                    if (normType == NormType::SUM) {
+                        expectedAt90 = 1.0;
+                    } else if (normType == NormType::CoeffRMS) {
+                        expectedAt90 = triangleRmsSample;
+                    }
+                    else if (normType == NormType::SignalRMS) {
+                        expectedAt90 = oddSquaredSum / std::sqrt(oddFourthPowerSum / 2.0);
+                    }
+                    assert(nearlyEqual(spin000, 0.0) && "Wrong Sample");
+                    assert(nearlyEqual(spin090, expectedAt90) && "Wrong Sample");
+                    assert(nearlyEqual(spin180, 0.0) && "Wrong Sample");
+                    assert(nearlyEqual(spin270, -expectedAt90) && "Wrong Sample");
                     break;
+                }
                 case WaveType::Square:
-                    /**
-                     * At phase 0.25:
-                     * 1 - 1/3 + 1/5 - ... - 1/63
-                     * = approximately 0.7775875684246718
-                     */
                     assert
                     (
                         nearlyEqual(spin000,  0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin090,  0.7775875684246718)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        /**
+                         * At phase 0.25:
+                         * 1 - 1/3 + 1/5 - ... - 1/63
+                         * = approximately 0.7775875684246718
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090,  0.7775875684246718)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        /**
+                         * At phase 0.25:
+                         * (1 - 1/3 + 1/5 - ... - 1/63) * inverse
+                         * where inverse = 1 / (1 + 1/3 + 1/5 + ... + 1/63)
+                         * = approximately 0.2864418933823087
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090,  0.2864418933823087)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.25:
+                         * (1 - 1/3 + 1/5 - ... - 1/63)
+                         * / sqrt((1 + 1/3² + 1/5² + ... + 1/63²) / 64)
+                         * = approximately 5.61841451457999
+                         */
+                        assert(nearlyEqual(spin090, squareRmsSample) && "Wrong Sample");
+                    }
                     assert
                     (
                         nearlyEqual(spin180,  0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin270, -0.7775875684246718)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        /**
+                         * At phase 0.75:
+                         * -1 + 1/3 - 1/5 + ... + 1/63
+                         * = approximately -0.7775875684246718
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -0.7775875684246718)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        /**
+                         * At phase 0.75:
+                         * (-1 + 1/3 - 1/5 + ... + 1/63) * inverse
+                         * where inverse = 1 / (1 + 1/3 + 1/5 + ... + 1/63)
+                         * = approximately -0.2864418933823087
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -0.2864418933823087)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.75:
+                         * (-1 + 1/3 - 1/5 + ... + 1/63)
+                         * / sqrt((1 + 1/3² + 1/5² + ... + 1/63²) / 64)
+                         */
+                        assert(nearlyEqual(spin270, -squareRmsSample) && "Wrong Sample");
+                    }
                     break;
                 case WaveType::Sawtooth:
-                    /**
-                     * At phase 0.25, every even harmonic is zero:
-                     * 1 - 1/3 + 1/5 - ... - 1/63
-                     * = approximately 0.7775875684246718
-                     */
                     assert
                     (
                         nearlyEqual(spin000,  0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin090,  0.7775875684246718)
-                        &&
-                        "Wrong Sample"
-                    );
+                    if (osc.normType == NormType::None) {
+                        /**
+                         * At phase 0.25, every even harmonic is zero:
+                         * 1 - 1/3 + 1/5 - ... - 1/63
+                         * = approximately 0.7775875684246718
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090,  0.7775875684246718)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        /**
+                         * At phase 0.25, every even harmonic is zero:
+                         * (1 - 1/3 + 1/5 - ... - 1/63) * inverse
+                         * where inverse = 1 / (1 + 1/2 + 1/3 + ... + 1/64)
+                         * = approximately 0.1639134592697414
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin090,  0.1639134592697414)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.25 the even sine terms are zero, but their
+                         * coefficients contribute to the denominator:
+                         * (1 - 1/3 + 1/5 - ... - 1/63)
+                         * / sqrt((1 + 1/2² + 1/3² + ... + 1/64²) / 64)
+                         * = approximately 4.873280111410346
+                         */
+                        assert(nearlyEqual(spin090, sawtoothRmsSample) && "Wrong Sample");
+                    }
                     assert
                     (
                         nearlyEqual(spin180,  0.0)
                         &&
                         "Wrong Sample"
                     );
-                    assert
-                    (
-                        nearlyEqual(spin270, -0.7775875684246718)
-                        &&
-                        "Wrong Sample"
-                    );
-                    break;
-                default:
-                    assert(false && "Wrong Wave Type");
+                    if (osc.normType == NormType::None) {
+                        /**
+                         * At phase 0.75, every even harmonic is zero:
+                         * -1 + 1/3 - 1/5 + ... + 1/63
+                         * = approximately -0.7775875684246718
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -0.7775875684246718)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::SUM) {
+                        /**
+                         * At phase 0.75, every even harmonic is zero:
+                         * (-1 + 1/3 - 1/5 + ... + 1/63) * inverse
+                         * where inverse = 1 / (1 + 1/2 + 1/3 + ... + 1/64)
+                         * = approximately -0.1639134592697414
+                         */
+                        assert
+                        (
+                            nearlyEqual(spin270, -0.1639134592697414)
+                            &&
+                            "Wrong Sample"
+                        );
+                    }
+                    else if (osc.normType == NormType::CoeffRMS) {
+                        /**
+                         * At phase 0.75 the even sine terms are zero:
+                         * (-1 + 1/3 - 1/5 + ... + 1/63)
+                         * / sqrt((1 + 1/2² + 1/3² + ... + 1/64²) / 64)
+                         */
+                        assert(nearlyEqual(spin270, -sawtoothRmsSample) && "Wrong Sample");
+                    }
                     break;
             }
-            if (gGenerateInputs) {
+            if (gGenerateInputs && normType == Oscillator{}.normType) {
                 const std::string dirName = "test-harmonic-limit";
                 generateInputs(dirName, type, {&samples}, circle * 10);
             }
@@ -730,8 +1166,15 @@ int main(int argc, char* argv[])
     }
     try {
         testDefaultSine();
-        testDefaultWaveForms();
-        testHarmonicLimit();
+        for (NormType normType : {
+            NormType::None,
+            NormType::SUM,
+            NormType::CoeffRMS,
+            NormType::SignalRMS
+        }) {
+            testDefaultWaveForms(normType);
+            testHarmonicLimit(normType);
+        }
         testReset();
         testAliasingAllowed();
         testHarmonicsAboveNyquistAreFiltered();

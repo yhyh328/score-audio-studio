@@ -122,6 +122,59 @@ void Oscillator::calcHarmonicAmps() noexcept
             harmonicAmps_[0] = gain;
             break;
     }
+    double rms;
+    switch (normType) {
+        case NormType::None:
+            break;
+        case NormType::SUM: {
+            double sum = 0.0;
+            for (i = 0; i < numHarmonics_; i++) {
+                sum += std::abs(harmonicAmps_[i]);
+            }
+            if (1e-12f < sum) {
+                double inverse = 1.0 / sum;
+                for (i = 0; i < numHarmonics_; i++) {
+                    harmonicAmps_[i] *= inverse;
+                }
+            }
+            break;
+        }
+        case NormType::CoeffRMS: {
+            // Sum of squared amplitudes (energy)
+            double e2 = 0.0;
+            for (i = 0; i < numHarmonics_; i++) {
+                e2 += harmonicAmps_[i] * harmonicAmps_[i];
+            }
+            rms = std::sqrt(e2 / double(numHarmonics_));
+            if (1e-12f < rms) {
+                double inverse = 1.0 / rms;
+                for (i = 0; i < numHarmonics_; i++) {
+                    harmonicAmps_[i] *= inverse;
+                }
+            }
+            break;
+        }
+        case NormType::SignalRMS: {
+            // Sum of squared amplitudes (energy)
+            double e2 = 0.0;
+            for (i = 0; i < numHarmonics_; i++) {
+                e2 += harmonicAmps_[i] * harmonicAmps_[i];
+            }
+            rms = std::sqrt(e2 / 2.0);
+            if (1e-12f < rms) {
+                double inverse = 1.0 / rms;
+                for (i = 0; i < numHarmonics_; i++) {
+                    harmonicAmps_[i] *= inverse;
+                }
+            }
+            break;
+        }
+        default:
+            #ifndef NDEBUG
+            assert(false && "Invalid normalization type");
+            #endif
+            break;
+    }
 }  // Oscillator::calcHarmonicAmps
 
 double Oscillator::renderSample() noexcept

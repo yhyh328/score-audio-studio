@@ -55,6 +55,7 @@ The current oscillator supports:
 - Sawtooth
 - additive harmonic synthesis
 - configurable harmonic count up to the internal limit
+- [harmonic normalization](docs/Oscillator/README.md#harmonic-normalization) with `None`, `SUM`, `CoeffRMS`, and `SignalRMS`
 - Nyquist filtering of harmonics by default
 - explicit aliasing opt-in for experiments
 - normalized phase wrapping

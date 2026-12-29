@@ -14,6 +14,13 @@ enum class WaveType {
     Sawtooth
 };
 
+enum class NormType {
+    None,
+    SUM,        // Normalizes the sum of absolute harmonic coefficients to 1 (guarantees peak amplitude ≤ 1.0).
+    CoeffRMS,   // Normalizes the RMS of the coefficient array to 1
+    SignalRMS   // Normalizes the RMS of the synthesized audio signal to a constant level.
+};
+
 class Oscillator {
 
 public:
@@ -31,6 +38,8 @@ public:
     double renderSample() noexcept;
     void reset() noexcept;
     void setAllowAliasing(bool enabled) noexcept;
+
+    NormType normType{NormType::SignalRMS};
 
 private:
     static constexpr std::uint8_t kMaxHarmsNum_ = 64;
