@@ -39,7 +39,7 @@ public:
     void reset() noexcept;
     void setAllowAliasing(bool enabled) noexcept;
 
-    NormType normType{NormType::SignalRMS};
+    NormType normType{NormType::None};
 
 private:
     static constexpr std::uint8_t kMaxHarmsNum_ = 64;
