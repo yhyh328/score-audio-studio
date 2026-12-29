@@ -12,6 +12,7 @@ struct OscSettings
     WaveType waveType{WaveType::Sine};
     std::uint8_t numHarmonics{1};
     bool allowAliasing{false};
+    NormType normType{NormType::None};
 };
 struct AdsrSettings
 {

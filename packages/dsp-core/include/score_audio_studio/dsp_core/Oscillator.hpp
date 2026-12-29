@@ -38,7 +38,10 @@ public:
     double renderSample() noexcept;
     void reset() noexcept;
     void setAllowAliasing(bool enabled) noexcept;
-
+    
+    void setNormType(
+        const NormType type = NormType::None
+    ) noexcept;
     NormType normType{NormType::None};
 
 private:

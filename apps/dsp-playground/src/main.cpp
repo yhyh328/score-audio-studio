@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <future>
@@ -59,6 +60,14 @@ static const std::vector<dsp_core::InstSettings>&
 	instrumentPresets = dsp_core::getInstrumentPresets();
 
 static std::vector<dsp_core::InstSettings*> instSettingsVec;
+
+static const char* normTypeArr[] =
+{
+	"None",
+	"SUM",
+	"CoeffRMS",
+	"SignalRMS"
+};
 
 /**
  * Define the time range displayed by the complete canvas width.
@@ -377,6 +386,44 @@ void openGUIApplication(GLFWwindow* window)
 			renderSeconds =
 				scoreSeconds + longestReleaseSeconds;
 			isSetRenderSeconds = true;
+		}
+
+		std::size_t i;
+		if (
+			isImportJsonScore &&
+			!partIds.empty() &&
+			partIds.size() == instSettingsVec.size() &&
+			partIds.size() == isSetInstruments.size()
+		) {
+			int normIdx = static_cast<int>(
+				instSettingsVec.front()->oscSettings.normType
+			);
+
+			ImGui::BeginDisabled(isPlaying || isPausing);
+
+			if (ImGui::Combo(
+				"Select Normalization Type",
+				&normIdx,
+				normTypeArr,
+				IM_ARRAYSIZE(normTypeArr)
+			)) {
+				const auto normType =
+					static_cast<dsp_core::NormType>(normIdx);
+
+				for (i = 0; i < partIds.size(); ++i) {
+					auto& settings = *instSettingsVec[i];
+
+					settings.oscSettings.normType = normType;
+
+					if (isSetInstruments[i]) {
+						engine.setInstrument(
+							partIds[i], settings
+						);
+					}
+				}
+			}
+
+			ImGui::EndDisabled();
 		}
 
         // Play Audio.

@@ -214,4 +214,9 @@ void Oscillator::setAllowAliasing(bool enabled) noexcept
     allowAliasing_ = enabled;
 }  // Oscillator::setAllowAliasing
 
+void Oscillator::setNormType(NormType type) noexcept
+{
+    normType = type;
+}  // Oscillator::setNormType
+
 }  // namespace score_audio_studio::dsp_core

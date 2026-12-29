@@ -10,6 +10,9 @@ void Voice::prepare(
     const AdsrSettings& adsrSettings
 ) noexcept
 {
+    osc_.setNormType(
+        oscSettings.normType
+    );
     osc_.prepare(
         SampleRate
     );
