@@ -377,6 +377,39 @@ However, samples near the PCM amplitude limits increase with
 polyphony. Further investigation is required to distinguish
 voice-transition artifacts from output clipping.
 
+##### PCM Analysis — Normalization Comparison
+
+The [experiment summary](./apps/wav-renderer/wav-renderer-status.md#experiment-summary)
+compares RMS and peak amplitude across four waveforms and three normalization modes.
+All [12 WAVs](./apps/wav-renderer/wav-renderer-status.md#listen-and-compare)
+use the same score, four voices, envelope settings and gains.
+
+![Sawtooth Normalization Comparison](./apps/wav-renderer/wav-evidences/normalization-sawtooth.png)
+
+###### Harmonic Normalization — Key Findings
+
+| Mode | Observed behavior | Limitation |
+| --- | --- | --- |
+| **SUM** | Scales the harmonic coefficients so their absolute values sum to 1. It produced the lowest RMS for triangle, square and sawtooth. | As the harmonic count increases, the signal level can fall substantially. |
+| **CoeffRMS** | Sets the coefficient RMS to 1.0. With 16 coefficient slots, mix RMS was about 9.03 dB higher than with `SignalRMS`. | At master gain 1.0, the triangle mix peaked at 4.24313, well above full scale. |
+| **SignalRMS** | Targets a theoretical RMS of 1.0 per oscillator. The four exported mixes measured 0.05959–0.06002 RMS. | The RMS target leaves peaks unconstrained. All four mixes exceeded `[-1, 1]` at master gain 1.0. |
+
+###### Additional Observations
+
+- A fixed master gain of **0.2** preserved the level differences across WAVs without clipping.
+  No samples reached the PCM rails. The highest peak was **0.84860** for triangle with `CoeffRMS`.
+- Sine uses one harmonic coefficient, so `SUM` and `CoeffRMS` produced byte-identical WAVs.
+  `SignalRMS` raised the sine mix RMS by **3.01 dB**.
+- For sawtooth, `CoeffRMS` produced **20.6 dB** higher RMS than `SUM`.
+- A separate floating-point pass at master gain **1.0** exceeded full scale in seven
+  of the twelve combinations. The largest peaks occurred with `CoeffRMS`.
+
+**SignalRMS gave the most consistent mix RMS across waveforms in this test.**
+Two waveforms with similar RMS can still differ in perceived loudness.
+Oscillator normalization sets the level of each voice before the envelope
+and velocity scaling. The final mix needs its own gain control to leave room
+for peaks when voices overlap. Soft clipping remains an optional design choice.
+
 #### Current app status
 
 Offline WAV renders generated on WSL2 Ubuntu and native Windows (UCRT64) exhibit no audible difference.
