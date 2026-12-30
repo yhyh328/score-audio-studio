@@ -110,6 +110,11 @@ void setAudioConfigsModal();
 void importMusicScore();
 void displayParts();
 void drawAdsrEditor(dsp_core::AdsrSettings& adsrSettings);
+void drawWaveform(
+    const char* label,
+    std::span<const float> samples,
+    float amplitudeRange
+);
 
 const std::vector<std::uint8_t> runPlaybackCompiler(
     const std::string& jsonScorePath,
@@ -326,28 +331,31 @@ void openGUIApplication(GLFWwindow* window)
 			)
 		);
 
-        // Waveform visualization.
-        ImGui::PlotLines(
-            "Left",
-            leftWaveform.data(),
-            static_cast<int>(leftWaveform.size()),
-            0,
-            nullptr,
-            -1.0f,
-            1.0f,
-            ImVec2(0.0f, 120.0f)
-        );
+		// Waveform visualization.
+		static float amplitudeRange = 1.0f;
 
-        ImGui::PlotLines(
-            "Right",
-            rightWaveform.data(),
-            static_cast<int>(rightWaveform.size()),
-            0,
-            nullptr,
-            -1.0f,
-            1.0f,
-            ImVec2(0.0f, 120.0f)
-        );
+		ImGui::SliderFloat(
+			"Amplitude Range",
+			&amplitudeRange,
+			1.0f,
+			5.0f
+		);
+
+		drawWaveform(
+			"Left",
+			leftWaveform,
+			amplitudeRange
+		);
+
+		ImGui::Dummy(ImVec2(0.0f, 12.0f));
+
+		drawWaveform(
+			"Right",
+			rightWaveform,
+			amplitudeRange
+		);
+
+		ImGui::Dummy(ImVec2(0.0f, 12.0f));
 
 		// Audio Configurations Setting Modal.
 		if (ImGui::Button("Audio Configurations")) {
@@ -1457,3 +1465,115 @@ void drawAdsrEditor(dsp_core::AdsrSettings& adsrSettings)
 	ImGui::SameLine();
 
 }  // drawAdsrEditor
+
+void drawWaveform(
+    const char* label,
+    std::span<const float> samples,
+    float amplitudeRange
+)
+{
+    if (samples.size() < 2) {
+        return;
+    }
+
+    ImGui::PushID(label);
+    ImGui::TextUnformatted(label);
+
+    constexpr float kHeight = 120.0f;
+    constexpr float kLabelWidth = 45.0f;
+
+    const ImVec2 origin = ImGui::GetCursorScreenPos();
+
+    const float width = std::max(
+        1.0f,
+        ImGui::GetContentRegionAvail().x - kLabelWidth
+    );
+
+    const ImVec2 plotMin{
+        origin.x + kLabelWidth,
+        origin.y
+    };
+
+    const ImVec2 plotMax{
+        plotMin.x + width,
+        plotMin.y + kHeight
+    };
+
+    ImGui::Dummy(
+        ImVec2(width + kLabelWidth, kHeight)
+    );
+
+    ImDrawList* drawList = ImGui::GetWindowDrawList();
+
+    const auto amplitudeToY = [&](float amplitude) {
+        return plotMin.y
+            + (amplitudeRange - amplitude)
+            / (2.0f * amplitudeRange)
+            * kHeight;
+    };
+
+    // Draw the graph boundary.
+    drawList->AddRect(
+        plotMin,
+        plotMax,
+        IM_COL32(120, 120, 120, 255)
+    );
+
+    // Draw Y-axis ticks and horizontal grid lines.
+    for (int i = 0; i <= 4; ++i) {
+        const float amplitude =
+            amplitudeRange * (1.0f - i * 0.5f);
+
+        const float y = amplitudeToY(amplitude);
+
+        const std::string tick =
+            std::to_string(amplitude).substr(0, 4);
+
+        drawList->AddText(
+            ImVec2(origin.x, y - 7.0f),
+            IM_COL32(200, 200, 200, 255),
+            tick.c_str()
+        );
+
+        drawList->AddLine(
+            ImVec2(plotMin.x, y),
+            ImVec2(plotMax.x, y),
+            IM_COL32(100, 100, 100, 100)
+        );
+    }
+
+    // Clip drawing to the graph area.
+    drawList->PushClipRect(plotMin, plotMax, true);
+
+    // Draw the output limits.
+    for (float limit : {-1.0f, 1.0f}) {
+        const float y = amplitudeToY(limit);
+
+        drawList->AddLine(
+            ImVec2(plotMin.x, y),
+            ImVec2(plotMax.x, y),
+            IM_COL32(255, 80, 80, 255)
+        );
+    }
+
+    // Draw waveform.
+    for (std::size_t i = 1; i < samples.size(); ++i) {
+        const float x0 = plotMin.x
+            + width * static_cast<float>(i - 1)
+            / static_cast<float>(samples.size() - 1);
+
+        const float x1 = plotMin.x
+            + width * static_cast<float>(i)
+            / static_cast<float>(samples.size() - 1);
+
+        drawList->AddLine(
+            ImVec2(x0, amplitudeToY(samples[i - 1])),
+            ImVec2(x1, amplitudeToY(samples[i])),
+            IM_COL32(80, 200, 255, 255)
+        );
+    }
+
+    drawList->PopClipRect();
+
+    ImGui::PopID();
+}
