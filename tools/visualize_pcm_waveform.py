@@ -248,6 +248,10 @@ def build_parser() -> argparse.ArgumentParser:
         default="PCM analysis",
         help="title displayed above the chart (default: PCM analysis)",
     )
+    parser.add_argument(
+        "--labels",
+        help="comma-separated labels matching input files, e.g. SUM,CoeffRMS,SignalRMS",
+    )
     return parser
 
 
@@ -261,12 +265,23 @@ def main(argv: list[str] | None = None) -> int:
     if not files:
         parser.error("no WAV files found")
 
-    if args.voices:
+    if args.voices and args.labels:
+        parser.error("--voices and --labels cannot be used together")
+
+    if args.labels:
+        voices = [value.strip() for value in args.labels.split(",")]
+        if len(voices) != len(files):
+            parser.error("--labels count must match the number of files")
+        x_labels = voices
+        x_label = "Normalization mode"
+
+    elif args.voices:
         voices = [value.strip() for value in args.voices.split(",")]
         if len(voices) != len(files):
             parser.error("--voices count must match the number of files")
         x_labels = voices
         x_label = "Number of voices"
+
     else:
         voices = ["-"] * len(files)
         x_labels = [path.stem for path in files]
@@ -287,13 +302,15 @@ def main(argv: list[str] | None = None) -> int:
     lines = [
         f"PCM analysis (channel {args.channel}, event interval {args.interval:g}s)",
         "",
-        "| Voices | File | Duration | Peak | RMS | Boundary max delta | Global max delta | Rail samples | Tail RMS (100ms) |",
+        f"| {'Mode' if args.labels else 'Voices'} | File | Duration | Peak | RMS | Boundary max delta | Global max delta | Rail samples | Tail RMS (100ms) |",
         "|---:|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
+    # Match the normalization table and keep the historical voice report unchanged.
+    level_digits = 5 if args.labels else 4
     for voice, row in zip(voices, rows):
         lines.append(
             f"| {voice} | `{row['file']}` | {row['seconds']:.3f}s | "
-            f"{row['peak']:.4f} | {row['rms']:.4f} | "
+            f"{row['peak']:.{level_digits}f} | {row['rms']:.{level_digits}f} | "
             f"{row['boundary_jump']:.4f} | {row['global_jump']:.4f} | "
             f"{row['rail_count']} ({row['rail_pct']:.3f}%) | "
             f"{row['tail_rms']:.4f} |"
