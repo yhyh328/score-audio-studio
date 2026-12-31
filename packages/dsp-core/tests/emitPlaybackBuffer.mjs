@@ -11,7 +11,7 @@ import {
  * directly without JSON serialization.
  */
 const scorePath = new URL(
-    "../../../docs/Score/test-score.json",
+    "../../../docs/Score/test-score-chord.json",
     import.meta.url
 );
 const score = JSON.parse(

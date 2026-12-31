@@ -98,8 +98,7 @@ int main()
     const std::span<const PlaybackEvent> firstBlock =
         runtime.eventsForBlock(0, frameCount);
 
-    // The first note in `test-score.json` is a three-note chord
-    // at sample position 0.
+    // The chord fixture starts with three simultaneous notes at frame 0.
     assert(firstBlock.size() == 3);
     for (const PlaybackEvent& event : firstBlock) {
         assert(event.samplePosition == 0);
