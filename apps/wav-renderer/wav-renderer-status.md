@@ -8,6 +8,137 @@ The **2026-12-30 harmonic normalization comparison** adds 12 WAV renders of the 
 
 The recordings and PCM measurements below are experimental evidence, not proof that all remaining clicks or real-time playback issues have been resolved.
 
+## C4 and chord output levels — 2026-12-31
+
+At unity instrument and master gain, **4 of 12 C4 settings** and **7 of 12 chord
+settings** exceeded full scale before PCM conversion. A single sawtooth reached
+**3.16547** with `CoeffRMS` and **1.11916** with `SignalRMS`. The largest chord
+peak was **4.24313** for triangle with `CoeffRMS`.
+
+![Float and WAV peaks, active and full-file RMS for C4](./wav-evidences/20261231-c4-levels.png)
+
+### Scores and measurement windows
+
+- [C4 fixture](../../docs/Score/test-score-c4.json) — one 10/4 measure, PPQ 480,
+  120 BPM. MIDI 60 at `mf` (72/127) lasts 2,880 ticks (3 s), followed by a
+  1,920-tick rest (2 s). The compiler emits just two events at frames 0 and
+  144,000. The [offline test](./tests/SingleNoteLevels.cpp) explicitly renders
+  240,000 frames (5 s) because the trailing rest emits no event. Release occupies
+  the first 1.25 s of the rest. Active RMS covers frames [0, 204000), including
+  release, and full RMS includes the remaining 36,000 silent frames. Each note
+  in the [16-note melody](../../docs/Score/test-score-single-note.json) lasts
+  only 0.5 s and ends during attack. The separate C4 fixture reaches sustain
+  and releases in isolation without editing or extracting notes from the melody.
+- [Chord fixture](../../docs/Score/test-score-chord.json) — the former
+  `test-score.json` has the same Git blob (`be104e8`) as in `67e4e97`.
+  The DSP, compiler, runtime, WAV writer and render settings match the
+  [December 30 experiment](#harmonic-normalization-comparison--2026-12-30).
+  We reused its 12 WAVs, charts and pre-clamp float measurements from WSL.
+  Rereading the 444,000-frame WAVs on UCRT64 reproduced every peak and RMS
+  to five decimal places. We did not rerender the chord or rerun its float pass.
+- Both tests use 48 kHz stereo PCM16, four voices, instrument gain 1.0,
+  master gain 0.2 for WAV and 1.0 for float, 16 harmonic slots (one for sine),
+  aliasing disabled and `SignalRMS` target 1.0. The linear envelope has 1.25 s
+  attack to 1.0, 1.25 s decay to 0.7, sustain setting 1.25 s and 1.25 s release.
+  C4 holds 0.7 from 2.50 s until NoteOff at 3.00 s. The engine maximum is
+  8,192 frames and both passes process blocks of up to 512 frames.
+
+### C4 results and chord peak ratios
+
+WAV levels use left-channel PCM divided by 32,767. Each C4 float pass uses
+a fresh engine at gain 1.0. We read `AudioEngine::process` directly, check
+both channels and count a frame once when `abs(left[i]) > 1.0f`. The final
+column divides the archived chord float peak by the C4 float peak.
+
+| Wave | Mode | WAV peak | Full RMS | Active RMS | Float peak | Over frames | Chord / C4 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sine | SUM | 0.11335 | 0.047798 | 0.051845 | 0.56681 | 0 | 1.659 |
+| Sine | CoeffRMS | 0.11335 | 0.047798 | 0.051845 | 0.56681 | 0 | 1.659 |
+| Sine | SignalRMS | 0.16031 | 0.067602 | 0.073325 | 0.80159 | 0 | 1.659 |
+| Triangle | SUM | 0.11335 | 0.040038 | 0.043427 | 0.56681 | 0 | 1.568 |
+| Triangle | CoeffRMS | 0.54131 | 0.191228 | 0.207416 | 2.70661 | 70,934 | 1.568 |
+| Triangle | SignalRMS | 0.19138 | 0.067602 | 0.073325 | 0.95693 | 0 | 1.568 |
+| Square | SUM | 0.05194 | 0.025919 | 0.028113 | 0.25982 | 0 | 1.568 |
+| Square | CoeffRMS | 0.38322 | 0.191227 | 0.207415 | 1.91618 | 108,494 | 1.568 |
+| Square | SignalRMS | 0.13547 | 0.067601 | 0.073323 | 0.67747 | 0 | 1.568 |
+| Sawtooth | SUM | 0.05890 | 0.017790 | 0.019296 | 0.29464 | 0 | 1.312 |
+| Sawtooth | CoeffRMS | 0.63308 | 0.191228 | 0.207416 | 3.16547 | 69,163 | 1.312 |
+| Sawtooth | SignalRMS | 0.22382 | 0.067602 | 0.073325 | 1.11916 | 807 | 1.312 |
+
+**All 24 WAVs** have identical left and right samples, zero samples per
+channel at the renderer rails (±32,767) or near them (absolute PCM ≥ 32,766),
+and a final frame of (0, 0). The last nonzero C4 float sample is at index
+203,998 in every case. The last nonzero PCM indices range from 203,885 to
+203,992 for C4 and 443,917 to 443,995 for chords. PCM quantization turns
+small release samples into zeros. The chord files end at the release boundary
+without a separate silence window.
+
+### Separating oscillator level from voice summation
+
+- `SUM` bounds the individual oscillator peak. `CoeffRMS` normalizes the
+  coefficient array, counting zero slots. With all harmonics below Nyquist,
+  the theoretical signal RMS is √(N/2), or 2.828 for 16 slots and 0.707 for
+  one slot. This explains the 9.03 dB difference from `SignalRMS` for the
+  three nonsine waves. The two sine WAVs for `SUM` and `CoeffRMS` match byte for byte.
+- `SignalRMS` targets oscillator RMS before velocity and ADSR. During the
+  0.5 s C4 sustain window, the expected WAV RMS is 1 × (72/127) × 0.7 × 0.2
+  ≈ 0.07937. We measured 0.07928–0.07940. The full chord RMS spans
+  0.05959–0.06002, yet its float peaks span 1.06250–1.50017. Equal RMS
+  allows different peak-to-RMS ratios.
+- For a closer comparison, take the absolute WAV peak in frames [0, 24000)
+  of each file. Both start with the same C4 at `mf`. Adding E4 and G4
+  before the first NoteOff increases peak by **2.83× for sine, 2.52× for
+  triangle, 2.78× for square and 2.24× for sawtooth** (rounded across modes).
+  The full-score ratios in the table also reflect different pitches,
+  velocities, envelopes, release overlap and voice stealing. Each triad lasts
+  0.5 s and ends during attack. Full-file RMS alone cannot rank perceived loudness.
+- At master gain 0.2, the largest WAV peaks leave **3.97 dB** of sample headroom
+  for C4 and **1.43 dB** for chords. For the observed maximum, the unity-peak
+  ceiling is about 1/4.24313 ≈ 0.2357. This ceiling depends on the score.
+  Reserve mix headroom at the master and calibrate unusually hot presets at
+  the instrument. No gain, normalization default or DSP behavior changed.
+
+### Reproducing the C4 test on MSYS2 UCRT64
+
+Run from the repository root with Node 24, GCC, CMake, Ninja and UCRT Python
+with NumPy and Matplotlib. Use a fresh output directory for each run.
+`DSP_PLAYGROUND` exposes the same instrument setter as the original comparison.
+The chart command uses the existing PCM analyzer and keeps the old charts intact.
+
+```bash
+set -eo pipefail
+b=build-win/levels-20261231
+out=tmp/20261231-c4
+test ! -e "$out" || { echo "Select a fresh WAV directory"; exit 1; }
+mkdir -p "$b" tmp
+node node_modules/typescript/bin/tsc --build
+cmake -S packages/dsp-core -B "$b/release" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS=-DDSP_PLAYGROUND -DBUILD_TESTING=OFF
+cmake --build "$b/release" -j 2
+node apps/dsp-playground/script/emitPlaybackBuffer.mjs docs/Score/test-score-c4.json 48000 > "$b/c4.bin"
+g++ -std=c++20 -O3 -DNDEBUG -DDSP_PLAYGROUND -Wall -Wextra \
+  -Ipackages/dsp-core/include -Ipackages/playback-runtime/include -Iapps/wav-renderer/include \
+  apps/wav-renderer/tests/SingleNoteLevels.cpp apps/wav-renderer/src/WavRenderer.cpp \
+  "$b/release/libscore_audio_studio_dsp_core.a" \
+  "$b/release/playback-runtime/libscore_audio_studio_playback_runtime.a" -o "$b/c4_levels.exe"
+"$b/c4_levels.exe" "$b/c4.bin" "$out" | tee "$b/c4-float.csv"
+PYTHON=python3 bash tools/normalization-analysis.sh --c4 "$out" "$b/c4-float.csv" "$b/c4.png"
+```
+
+If the original December 31 WAVs and `c4-float.csv` are already in
+`tmp/20261231-c4`, redraw the chart without rendering audio.
+
+```bash
+mkdir -p build-win/levels-20261231
+PYTHON=python3 bash tools/normalization-analysis.sh --c4 \
+  tmp/20261231-c4 tmp/20261231-c4/c4-float.csv build-win/levels-20261231/c4.png
+```
+
+The original run used local commit `61e4ec4` plus the C4 fixture and test.
+CTest initially passed 6/8 because two test emitters referenced the old score
+path. Both now load `test-score-chord.json` directly. All 8 CTest cases passed
+with assertions enabled and no temporary score copy. Vitest passed 301 tests.
+
 ## Harmonic normalization comparison — 2026-12-30
 
 ### Experiment summary
@@ -31,7 +162,7 @@ The largest difference was **20.6 dB** on sawtooth.
 
 | Parameter | Setting or result |
 | --- | --- |
-| Test score | [`docs/Score/test-score.json`](../../docs/Score/test-score.json) |
+| Test score | [`docs/Score/test-score-chord.json`](../../docs/Score/test-score-chord.json) |
 | WAV format | Stereo, 48 kHz, 16-bit PCM |
 | Duration | 9.25 s (444,000 frames), including the 1.25 s release after the 8.00 s score |
 | Voices | 4 |
